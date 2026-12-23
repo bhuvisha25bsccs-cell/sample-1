@@ -31,7 +31,7 @@ export default function TextField({ label, hint, error, ...rest }: TextFieldProp
         {...rest}
       />
       {error && (
-        <p className="field__error" id={errorId}>
+        <p className="field__error" id={errorId} role="alert">
           {error}
         </p>
       )}

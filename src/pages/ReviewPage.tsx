@@ -137,7 +137,7 @@ export default function ReviewPage({ state, onAttempt, onSessionComplete }: Revi
               <strong>Clue:</strong> {word.meaning}
             </p>
             <Button variant="outline" onClick={handlePlayWord}>
-              🔊 Play Word
+              <span aria-hidden="true">🔊</span> Play Word
             </Button>
           </div>
 

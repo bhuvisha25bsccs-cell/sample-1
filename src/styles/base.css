@@ -68,6 +68,7 @@ textarea {
 :focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 3px;
+  box-shadow: 0 0 0 6px #ffffff;
 }
 
 .sr-only {

@@ -72,8 +72,8 @@ export default function ContestSetupPage({ savedConfig, onSaveConfig }: ContestS
               onChange={(grade: Grade | null) => update('grade', grade)}
               label="Grade for the contest"
               hint="All competitors in this round will hear words from the chosen grade."
+              error={submitted ? errors.grade : undefined}
             />
-            {submitted && errors.grade && <p className="field__error">{errors.grade}</p>}
 
             <TextField
               label={`Round length (${CONTEST_MIN_ROUND}–${CONTEST_MAX_ROUND} words)`}

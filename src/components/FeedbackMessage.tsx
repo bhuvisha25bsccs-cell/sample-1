@@ -9,8 +9,13 @@ interface FeedbackMessageProps {
 }
 
 export default function FeedbackMessage({ tone, children, live = true }: FeedbackMessageProps) {
+  const role = !live ? undefined : tone === 'error' ? 'alert' : 'status';
   return (
-    <div className={`feedback feedback--${tone}`} role={live ? 'status' : undefined} aria-live={live ? 'polite' : undefined}>
+    <div
+      className={`feedback feedback--${tone}`}
+      role={role}
+      aria-live={live ? (tone === 'error' ? 'assertive' : 'polite') : undefined}
+    >
       {children}
     </div>
   );

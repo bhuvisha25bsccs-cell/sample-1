@@ -39,7 +39,7 @@ export default function HomePage({
             {state.draft ? 'Continue Practice' : 'Start Practice'}
           </Button>
           <Button variant="outline" onClick={onLightning}>
-            ⚡ Lightning Round
+            <span aria-hidden="true">⚡</span> Lightning Round
           </Button>
           <Button variant="outline" onClick={onReview} disabled={mistakesToReview === 0}>
             Review Mistakes{mistakesToReview > 0 ? ` (${mistakesToReview})` : ''}

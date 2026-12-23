@@ -151,7 +151,8 @@ export default function PracticePage({
               <strong>Clue:</strong> {word.meaning}
             </p>
             <Button variant="outline" onClick={handlePlayWord}>
-              🔊 {speech.isSpeaking ? 'Play Word again' : 'Play Word'}
+              <span aria-hidden="true">🔊</span>{' '}
+              {speech.isSpeaking ? 'Play Word again' : 'Play Word'}
             </Button>
             {!speech.supported && (
               <p className="field__hint">

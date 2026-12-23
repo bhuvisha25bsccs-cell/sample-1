@@ -6,6 +6,7 @@ interface GradePickerProps {
   onChange: (grade: Grade | null) => void;
   label?: string;
   hint?: string;
+  error?: string;
 }
 
 const GRADE_LABELS: Record<Grade, string> = {
@@ -26,12 +27,15 @@ export default function GradePicker({
   onChange,
   label = 'School grade',
   hint = 'Choose your grade to get matching spelling words. You can change this later in Settings.',
+  error,
 }: GradePickerProps) {
   const groupName = useId();
   const hintId = `${groupName}-hint`;
+  const errorId = error ? `${groupName}-error` : undefined;
+  const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined;
 
   return (
-    <fieldset className="grade-picker" aria-describedby={hintId}>
+    <fieldset className="grade-picker" aria-describedby={describedBy}>
       <legend className="field__label">{label}</legend>
       <p className="field__hint" id={hintId}>
         {hint}
@@ -61,6 +65,11 @@ export default function GradePicker({
           </label>
         ))}
       </div>
+      {error && (
+        <p className="field__error" id={errorId} role="alert">
+          {error}
+        </p>
+      )}
     </fieldset>
   );
 }

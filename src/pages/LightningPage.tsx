@@ -28,6 +28,7 @@ export default function LightningPage({
   const [phase, setPhase] = useState<'ready' | 'running' | 'finished'>('ready');
   const [secondsLeft, setSecondsLeft] = useState(ROUND_SECONDS);
   const [soundMessage, setSoundMessage] = useState<string | null>(null);
+  const [timerAnnouncement, setTimerAnnouncement] = useState('');
   const speech = useSpeech();
 
   const selection = useMemo(
@@ -59,6 +60,13 @@ export default function LightningPage({
     }, 1000);
     return () => window.clearInterval(timer);
   }, [phase]);
+
+  useEffect(() => {
+    if (phase !== 'running') return;
+    if (secondsLeft === 30) setTimerAnnouncement('30 seconds left.');
+    else if (secondsLeft === 10) setTimerAnnouncement('10 seconds left.');
+    else if (secondsLeft === 0) setTimerAnnouncement('Time is up!');
+  }, [phase, secondsLeft]);
 
   const finishRound = (finishedSession: PracticeSessionState) => {
     setPhase('finished');
@@ -132,11 +140,15 @@ export default function LightningPage({
         </Card>
       )}
 
+      <p className="sr-only" aria-live="polite">
+        {timerAnnouncement}
+      </p>
+
       {phase === 'running' && word && (
         <Card className="practice-card">
           <div className="practice-card__top">
             <span className="badge" aria-label={`${secondsLeft} seconds left`}>
-              ⏱ {secondsLeft}s left
+              <span aria-hidden="true">⏱</span> {secondsLeft}s left
             </span>
             <span className="badge badge--neutral">
               Score: {session.correctCount} / {session.attempts.length}
@@ -159,7 +171,7 @@ export default function LightningPage({
               <strong>Clue:</strong> {word.meaning}
             </p>
             <Button variant="outline" onClick={handlePlayWord}>
-              🔊 Play Word
+              <span aria-hidden="true">🔊</span> Play Word
             </Button>
           </div>
 
