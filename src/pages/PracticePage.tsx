@@ -7,6 +7,7 @@ import { gradeLabel } from '../components/GradePicker';
 import TextField from '../components/TextField';
 import type { Attempt, AppState } from '../data/types';
 import { usePracticeSession } from '../hooks/usePracticeSession';
+import { useSpeech } from '../hooks/useSpeech';
 import type { PracticeSessionState } from '../utils/session';
 import { navigateTo } from '../utils/navigation';
 import { selectPracticeWords } from '../utils/wordSelection';
@@ -26,7 +27,8 @@ export default function PracticePage({
   onSessionComplete,
   onOpenSettings,
 }: PracticePageProps) {
-  const [notice, setNotice] = useState<string | null>(null);
+  const [soundMessage, setSoundMessage] = useState<string | null>(null);
+  const speech = useSpeech();
   const { grade, difficulty } = state.preferences;
 
   const selection = useMemo(
@@ -55,10 +57,22 @@ export default function PracticePage({
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (session.feedback?.canAdvance) {
+      speech.cancel();
+      setSoundMessage(null);
       next();
     } else {
       submit();
     }
+  };
+
+  const handlePlayWord = () => {
+    if (!word) return;
+    if (!state.preferences.soundEnabled) {
+      setSoundMessage('Sound is turned off in Settings. Turn it back on to hear words.');
+      return;
+    }
+    const result = speech.speak(word.spelling);
+    setSoundMessage(result.ok ? null : result.message);
   };
 
   return (
@@ -80,7 +94,7 @@ export default function PracticePage({
         </FeedbackMessage>
       )}
 
-      {notice && <FeedbackMessage tone="info">{notice}</FeedbackMessage>}
+      {soundMessage && <FeedbackMessage tone="info">{soundMessage}</FeedbackMessage>}
 
       {status === 'loading' && (
         <Card role="status" aria-live="polite">
@@ -124,9 +138,14 @@ export default function PracticePage({
             <p className="word-prompt__clue">
               <strong>Clue:</strong> {word.meaning}
             </p>
-            <Button variant="outline" onClick={() => setNotice('Play Word will pronounce the word here.')}>
-              🔊 Play Word
+            <Button variant="outline" onClick={handlePlayWord}>
+              🔊 {speech.isSpeaking ? 'Play Word again' : 'Play Word'}
             </Button>
+            {!speech.supported && (
+              <p className="field__hint">
+                Your browser does not support spoken words, so use the clue above to spell.
+              </p>
+            )}
           </div>
 
           <form onSubmit={handleSubmit} className="practice-form" noValidate>
