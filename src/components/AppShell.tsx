@@ -18,19 +18,32 @@ export default function AppShell({ activeRoute, onNavigate, children }: AppShell
 
       <header className="app-header">
         <div className="app-header__inner">
-          <a
-            className="brand"
-            href={routeHref('home')}
-            onClick={(event) => {
-              event.preventDefault();
-              onNavigate('home');
-            }}
-          >
-            <span className="brand__mark" aria-hidden="true">
-              ✨
-            </span>
-            <span className="brand__name">{APP_NAME}</span>
-          </a>
+          <div className="app-header__brand-row">
+            <a
+              className="brand"
+              href={routeHref('home')}
+              onClick={(event) => {
+                event.preventDefault();
+                onNavigate('home');
+              }}
+            >
+              <span className="brand__mark" aria-hidden="true">
+                ✨
+              </span>
+              <span className="brand__name">{APP_NAME}</span>
+            </a>
+            <a
+              className={`header-link${activeRoute === 'settings' ? ' header-link--active' : ''}`}
+              href={routeHref('settings')}
+              aria-current={activeRoute === 'settings' ? 'page' : undefined}
+              onClick={(event) => {
+                event.preventDefault();
+                onNavigate('settings');
+              }}
+            >
+              Settings
+            </a>
+          </div>
 
           <nav className="app-nav" aria-label="Primary navigation">
             <ul className="app-nav__list">

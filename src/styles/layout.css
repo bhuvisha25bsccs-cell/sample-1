@@ -63,6 +63,32 @@
   font-size: 1.25rem;
 }
 
+.app-header__brand-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.header-link {
+  color: var(--color-primary);
+  font-weight: 700;
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  min-height: var(--tap-target);
+  display: inline-flex;
+  align-items: center;
+}
+
+.header-link--active {
+  color: var(--color-text);
+  background: var(--color-primary-tint);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+}
+
 .app-nav__list {
   display: flex;
   align-items: center;

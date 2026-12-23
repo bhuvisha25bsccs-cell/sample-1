@@ -1,14 +1,16 @@
 import Button from '../components/Button';
 import Card from '../components/Card';
+import { gradeLabel } from '../components/GradePicker';
 import { getProgressSummary } from '../utils/progress';
 import type { AppState } from '../data/types';
 
 interface HomePageProps {
   state: AppState;
   onStartPractice: () => void;
+  onOpenSettings: () => void;
 }
 
-export default function HomePage({ state, onStartPractice }: HomePageProps) {
+export default function HomePage({ state, onStartPractice, onOpenSettings }: HomePageProps) {
   const summary = getProgressSummary(state);
 
   return (
@@ -24,6 +26,18 @@ export default function HomePage({ state, onStartPractice }: HomePageProps) {
           <Button onClick={onStartPractice}>Start Practice</Button>
         </div>
       </header>
+
+      <Card tone="warm" className="grade-banner">
+        <div className="row grade-banner__row">
+          <div>
+            <p className="card__eyebrow">Your grade</p>
+            <p className="grade-banner__value">{gradeLabel(state.preferences.grade)}</p>
+          </div>
+          <Button variant="outline" small onClick={onOpenSettings}>
+            {state.preferences.grade === null ? 'Choose grade' : 'Change grade'}
+          </Button>
+        </div>
+      </Card>
 
       <div className="grid" aria-label="Your practice summary">
         <Card>
