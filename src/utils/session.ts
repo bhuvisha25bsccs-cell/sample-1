@@ -1,4 +1,5 @@
 import type { Attempt, PracticeMode, Word } from '../data/types';
+import { isBlankAnswer, isCorrectAnswer } from './answer';
 import type { FallbackReason } from './wordSelection';
 
 export const MAX_ATTEMPTS_PER_WORD = 3;
@@ -21,11 +22,6 @@ export interface PracticeSessionState {
   feedback: SessionFeedback | null;
   completed: boolean;
   fallbackReason: FallbackReason | null;
-}
-
-/** Documented answer rule: trim surrounding spaces, compare case-insensitively, keep internal spacing. */
-export function normalizeAnswer(value: string): string {
-  return value.trim().toLowerCase();
 }
 
 export function createSessionState(
@@ -66,7 +62,7 @@ export function submitAnswer(
   if (session.completed || !word) return { session, attempt: null };
 
   const trimmed = rawAnswer.trim();
-  if (trimmed === '') {
+  if (isBlankAnswer(trimmed)) {
     return {
       session: {
         ...session,
@@ -80,7 +76,7 @@ export function submitAnswer(
     };
   }
 
-  const correct = normalizeAnswer(trimmed) === normalizeAnswer(word.spelling);
+  const correct = isCorrectAnswer(trimmed, word.spelling);
   const attemptNumber = session.attemptsOnWord + 1;
   const attempt: Attempt = {
     wordId: word.id,

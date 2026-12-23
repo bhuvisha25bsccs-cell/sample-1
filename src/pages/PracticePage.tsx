@@ -159,6 +159,7 @@ export default function PracticePage({
               autoCorrect="off"
               spellCheck={false}
               disabled={Boolean(session.feedback?.canAdvance)}
+              aria-invalid={session.feedback?.tone === 'error' ? true : undefined}
             />
 
             <div className="row">
