@@ -4,6 +4,7 @@ import HomePage from './pages/HomePage';
 import PracticePage from './pages/PracticePage';
 import WordBankPage from './pages/WordBankPage';
 import ReviewPage from './pages/ReviewPage';
+import LightningPage from './pages/LightningPage';
 import ProgressPage from './pages/ProgressPage';
 import SettingsPage from './pages/SettingsPage';
 import { useAppState } from './hooks/useAppState';
@@ -86,6 +87,14 @@ export default function App() {
       )}
       {route === 'progress' && <ProgressPage />}
       {route === 'review' && <ReviewPage />}
+      {route === 'lightning' && (
+        <LightningPage
+          state={state}
+          onAttempt={handleAttempt}
+          onSessionComplete={handleSessionComplete}
+          onOpenSettings={() => handleNavigate('settings')}
+        />
+      )}
       {route === 'settings' && (
         <SettingsPage state={state} onGradeChange={(grade) => setPreferences({ grade })} />
       )}
