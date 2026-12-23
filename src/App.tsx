@@ -98,7 +98,13 @@ export default function App() {
         />
       )}
       {route === 'progress' && <ProgressPage />}
-      {route === 'review' && <ReviewPage />}
+      {route === 'review' && (
+        <ReviewPage
+          state={state}
+          onAttempt={handleAttempt}
+          onSessionComplete={handleSessionComplete}
+        />
+      )}
       {route === 'lightning' && (
         <LightningPage
           state={state}
