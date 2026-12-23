@@ -97,7 +97,7 @@ export default function App() {
           onReview={() => handleNavigate('review')}
         />
       )}
-      {route === 'progress' && <ProgressPage />}
+      {route === 'progress' && <ProgressPage state={state} />}
       {route === 'review' && (
         <ReviewPage
           state={state}
