@@ -101,6 +101,12 @@ export const WORDS: readonly Word[] = GRADES.flatMap((grade) =>
   })),
 );
 
+const WORD_BY_ID = new Map(WORDS.map((word) => [word.id, word]));
+
+export function getWordById(id: string): Word | undefined {
+  return WORD_BY_ID.get(id);
+}
+
 export interface WordValidationResult {
   valid: boolean;
   errors: string[];

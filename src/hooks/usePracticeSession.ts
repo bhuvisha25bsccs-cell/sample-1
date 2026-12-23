@@ -1,0 +1,99 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { Attempt, PracticeMode, Word } from '../data/types';
+import type { FallbackReason } from '../utils/wordSelection';
+import {
+  advanceSession,
+  createSessionState,
+  submitAnswer,
+  type PracticeSessionState,
+} from '../utils/session';
+
+export type SessionStatus = 'loading' | 'active' | 'empty' | 'completed';
+
+interface UsePracticeSessionOptions {
+  words: readonly Word[];
+  recentIds?: readonly string[];
+  fallbackReason?: FallbackReason | null;
+  mode?: PracticeMode;
+  onAttempt?: (attempt: Attempt) => void;
+  onSessionComplete?: (session: PracticeSessionState) => void;
+  now?: () => Date;
+}
+
+export interface UsePracticeSessionResult {
+  status: SessionStatus;
+  session: PracticeSessionState;
+  setInput: (value: string) => void;
+  submit: () => void;
+  next: () => void;
+  restart: (words?: readonly Word[], recentIds?: readonly string[]) => void;
+}
+
+export function usePracticeSession({
+  words,
+  recentIds = [],
+  fallbackReason = null,
+  mode = 'practice',
+  onAttempt,
+  onSessionComplete,
+  now = () => new Date(),
+}: UsePracticeSessionOptions): UsePracticeSessionResult {
+  const [status, setStatus] = useState<SessionStatus>('loading');
+  const [session, setSession] = useState<PracticeSessionState>(() =>
+    createSessionState([], [], fallbackReason),
+  );
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const prepare = useCallback(
+    (nextWords: readonly Word[], nextRecentIds: readonly string[]) => {
+      if (timerRef.current !== null) clearTimeout(timerRef.current);
+      setStatus('loading');
+      setSession(createSessionState([], [], fallbackReason));
+      // Defer selection one tick so the loading state is rendered honestly.
+      timerRef.current = setTimeout(() => {
+        timerRef.current = null;
+        const prepared = createSessionState(nextWords, nextRecentIds, fallbackReason);
+        setSession(prepared);
+        setStatus(prepared.queue.length === 0 ? 'empty' : 'active');
+      }, 0);
+    },
+    [fallbackReason],
+  );
+
+  useEffect(() => {
+    prepare(words, recentIds);
+    return () => {
+      if (timerRef.current !== null) clearTimeout(timerRef.current);
+    };
+    // Selection depends only on the initial word set for this session.
+  }, []);
+
+  const setInput = useCallback((value: string) => {
+    setSession((previous) => ({ ...previous, input: value, feedback: null }));
+  }, []);
+
+  const submit = useCallback(() => {
+    if (status !== 'active') return;
+    const result = submitAnswer(session, session.input, mode, now());
+    setSession(result.session);
+    if (result.attempt) onAttempt?.(result.attempt);
+  }, [session, status, mode, now, onAttempt]);
+
+  const next = useCallback(() => {
+    const advanced = advanceSession(session);
+    setSession(advanced);
+    if (advanced.completed) {
+      setStatus('completed');
+      onSessionComplete?.(advanced);
+    }
+  }, [session, onSessionComplete]);
+
+  const restart = useCallback(
+    (nextWords?: readonly Word[], nextRecentIds?: readonly string[]) => {
+      prepare(nextWords ?? words, nextRecentIds ?? recentIds);
+    },
+    [prepare, words, recentIds],
+  );
+
+  return { status, session, setInput, submit, next, restart };
+}

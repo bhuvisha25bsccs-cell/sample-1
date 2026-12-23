@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import AppShell from './components/AppShell';
 import HomePage from './pages/HomePage';
 import PracticePage from './pages/PracticePage';
@@ -7,12 +7,28 @@ import ProgressPage from './pages/ProgressPage';
 import SettingsPage from './pages/SettingsPage';
 import { useAppState } from './hooks/useAppState';
 import { getRouteFromHash, navigateTo, routeHref, type Route } from './utils/navigation';
+import { recordAttempt } from './utils/wordBank';
+import type { Attempt } from './data/types';
 
 const PRIMARY_ROUTES: readonly Route[] = ['home', 'practice', 'word-bank', 'progress', 'settings'];
 
 export default function App() {
-  const { state, setPreferences } = useAppState();
+  const { state, setPreferences, updateState } = useAppState();
   const [route, setRoute] = useState<Route>(() => getRouteFromHash(window.location.hash));
+
+  const handleAttempt = useCallback(
+    (attempt: Attempt) => {
+      updateState((previous) => recordAttempt(previous, attempt));
+    },
+    [updateState],
+  );
+
+  const handleSessionComplete = useCallback(() => {
+    updateState((previous) => ({
+      ...previous,
+      sessionsCompleted: previous.sessionsCompleted + 1,
+    }));
+  }, [updateState]);
 
   useEffect(() => {
     const handleHashChange = () => setRoute(getRouteFromHash(window.location.hash));
@@ -42,7 +58,14 @@ export default function App() {
           onOpenSettings={() => handleNavigate('settings')}
         />
       )}
-      {route === 'practice' && <PracticePage />}
+      {route === 'practice' && (
+        <PracticePage
+          state={state}
+          onAttempt={handleAttempt}
+          onSessionComplete={handleSessionComplete}
+          onOpenSettings={() => handleNavigate('settings')}
+        />
+      )}
       {route === 'word-bank' && <WordBankPage />}
       {route === 'progress' && <ProgressPage />}
       {route === 'settings' && (
