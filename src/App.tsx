@@ -28,7 +28,7 @@ const FULL_PAGE_ROUTES: readonly Route[] = [
 ];
 
 export default function App() {
-  const { state, storageNotice, setPreferences, updateState } = useAppState();
+  const { state, storageNotice, setPreferences, updateState, resetAllData } = useAppState();
   const [route, setRoute] = useState<Route>(() => getRouteFromHash(window.location.hash));
 
   const handleAttempt = useCallback(
@@ -124,9 +124,8 @@ export default function App() {
           onChangeDifficulty={(difficulty) => setPreferences({ difficulty })}
           onToggleSound={(soundEnabled) => setPreferences({ soundEnabled })}
           onToggleCelebrations={(celebrationsEnabled) => setPreferences({ celebrationsEnabled })}
-          onResetPreferences={() =>
-            setPreferences(createDefaultState().preferences)
-          }
+          onResetPreferences={() => setPreferences(createDefaultState().preferences)}
+          onLocalDataReset={resetAllData}
         />
       )}
       {route === 'contest-setup' && (

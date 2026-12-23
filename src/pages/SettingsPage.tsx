@@ -13,7 +13,7 @@ interface SettingsPageProps {
   onToggleSound: (enabled: boolean) => void;
   onToggleCelebrations: (enabled: boolean) => void;
   onResetPreferences: () => void;
-  onLocalDataReset?: () => void;
+  onLocalDataReset: () => void;
 }
 
 const DIFFICULTY_LABELS: Record<Difficulty, { title: string; description: string }> = {
@@ -33,6 +33,7 @@ export default function SettingsPage({
   onLocalDataReset,
 }: SettingsPageProps) {
   const [confirmReset, setConfirmReset] = useState(false);
+  const [confirmDataReset, setConfirmDataReset] = useState(false);
   const difficultyName = useId();
   const soundId = useId();
   const celebrationsId = useId();
@@ -151,15 +152,40 @@ export default function SettingsPage({
         )}
       </Card>
 
-      {onLocalDataReset && (
-        <Card>
-          <h2>Your data in this browser</h2>
-          <p className="field__hint">
-            Progress, streaks, and your Word Bank stay on this device only. Clearing browser data
-            will remove them.
-          </p>
-        </Card>
-      )}
+      <Card>
+        <h2>Your data in this browser</h2>
+        <p>
+          Preferences, progress, streaks, contest results, and your Word Bank stay in this
+          browser/device only. Nothing is sent to a server and we do not collect personal
+          identifying information.
+        </p>
+        {!confirmDataReset ? (
+          <Button variant="danger" onClick={() => setConfirmDataReset(true)}>
+            Reset all local data
+          </Button>
+        ) : (
+          <div className="confirm-box" role="group" aria-label="Confirm resetting all local data">
+            <p>
+              <strong>Are you sure?</strong> This permanently removes your saved progress, streak,
+              Word Bank, and local contest results from this browser. This cannot be undone.
+            </p>
+            <div className="row">
+              <Button
+                variant="danger"
+                onClick={() => {
+                  onLocalDataReset();
+                  setConfirmDataReset(false);
+                }}
+              >
+                Yes, erase my local data
+              </Button>
+              <Button variant="outline" onClick={() => setConfirmDataReset(false)}>
+                Cancel
+              </Button>
+            </div>
+          </div>
+        )}
+      </Card>
     </div>
   );
 }
