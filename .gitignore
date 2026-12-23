@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.local
+.DS_Store
+.vite/
+coverage/
+
+# Pre-existing, unrelated template checkout; kept untouched on disk.
+test-application/
