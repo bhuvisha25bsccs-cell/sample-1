@@ -1,4 +1,63 @@
 :root {
-  /* SpellStreak design tokens are established in Commit 03. */
   color-scheme: light;
+
+  /* Calm, bright palette with WCAG AA contrast for text and controls. */
+  --color-canvas: #f4fbf8;
+  --color-surface: #ffffff;
+  --color-surface-soft: #eaf6f1;
+  --color-surface-warm: #fff6e5;
+  --color-border: #c9e3da;
+  --color-border-strong: #8fc3b5;
+
+  --color-primary: #1f6f66;
+  --color-primary-hover: #17564f;
+  --color-primary-text: #ffffff;
+  --color-primary-tint: #d9f0e9;
+
+  --color-secondary: #3b5bdb;
+  --color-secondary-hover: #2f4bc0;
+  --color-secondary-text: #ffffff;
+
+  --color-text: #153631;
+  --color-text-muted: #405f5a;
+  --color-focus: #0b5ed7;
+
+  --color-success: #166534;
+  --color-success-bg: #e6f7ec;
+  --color-warning: #8a4b00;
+  --color-warning-bg: #fff3dc;
+  --color-error: #b42318;
+  --color-error-bg: #fdecea;
+
+  /* Typography */
+  --font-body: 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-display: 'Fredoka', 'Trebuchet MS', 'Segoe UI', system-ui, sans-serif;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.625rem;
+  --text-2xl: 2.125rem;
+  --line-height: 1.55;
+
+  /* Spacing scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 2.75rem;
+
+  /* Shape & elevation */
+  --radius-sm: 0.6rem;
+  --radius-md: 0.9rem;
+  --radius-lg: 1.25rem;
+  --radius-pill: 999px;
+  --shadow-card: 0 2px 0 #d3e8e0, 0 8px 24px rgb(21 54 49 / 6%);
+  --shadow-pop: 0 4px 0 #bfdfd4, 0 12px 28px rgb(21 54 49 / 10%);
+
+  /* Touch target & motion */
+  --tap-target: 2.75rem;
+  --motion-fast: 140ms;
 }
