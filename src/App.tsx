@@ -7,6 +7,8 @@ import ReviewPage from './pages/ReviewPage';
 import LightningPage from './pages/LightningPage';
 import ProgressPage from './pages/ProgressPage';
 import SettingsPage from './pages/SettingsPage';
+import ContestPage from './pages/ContestPage';
+import ContestSetupPage from './pages/ContestSetupPage';
 import { useAppState } from './hooks/useAppState';
 import { getRouteFromHash, navigateTo, routeHref, type Route } from './utils/navigation';
 import { recordAttempt } from './utils/wordBank';
@@ -127,6 +129,18 @@ export default function App() {
           }
         />
       )}
+      {route === 'contest-setup' && (
+        <ContestSetupPage
+          savedConfig={state.contests.config}
+          onSaveConfig={(config) =>
+            updateState((previous) => ({
+              ...previous,
+              contests: { ...previous.contests, config },
+            }))
+          }
+        />
+      )}
+      {route === 'contest' && <ContestPage />}
       {!FULL_PAGE_ROUTES.includes(route) && (
         <section className="page-section" aria-labelledby="placeholder-title">
           <div className="placeholder-card">
