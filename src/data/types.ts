@@ -61,12 +61,22 @@ export interface ContestResult {
   completedAt: string;
 }
 
+/** Saved in-progress practice session so learners can continue later. */
+export interface DraftSession {
+  queueIds: string[];
+  index: number;
+  attemptsOnWord: number;
+  correctCount: number;
+  recentIds: string[];
+}
+
 export interface AppState {
   version: 1;
   preferences: Preferences;
   attempts: Attempt[];
   wordBank: WordBankEntry[];
   sessionsCompleted: number;
+  draft: DraftSession | null;
   contests: {
     config: ContestConfig | null;
     results: ContestResult[];

@@ -1,4 +1,5 @@
-import type { Attempt, PracticeMode, Word } from '../data/types';
+import { getWordById } from '../data/words';
+import type { Attempt, DraftSession, PracticeMode, Word } from '../data/types';
 import { isBlankAnswer, isCorrectAnswer } from './answer';
 import type { FallbackReason } from './wordSelection';
 
@@ -39,6 +40,41 @@ export function createSessionState(
     recentIds: [...recentIds],
     feedback: null,
     completed: queue.length === 0,
+    fallbackReason,
+  };
+}
+
+export function toDraft(session: PracticeSessionState): DraftSession | null {
+  if (session.completed || session.queue.length === 0) return null;
+  return {
+    queueIds: session.queue.map((word) => word.id),
+    index: session.index,
+    attemptsOnWord: session.attemptsOnWord,
+    correctCount: session.correctCount,
+    recentIds: session.recentIds.slice(-20),
+  };
+}
+
+export function fromDraft(
+  draft: DraftSession | null,
+  fallbackReason: FallbackReason | null = null,
+): PracticeSessionState | null {
+  if (!draft) return null;
+  const queue = draft.queueIds.flatMap((id) => {
+    const word = getWordById(id);
+    return word ? [word] : [];
+  });
+  if (queue.length === 0) return null;
+  return {
+    queue,
+    index: Math.min(draft.index, queue.length - 1),
+    input: '',
+    attemptsOnWord: draft.attemptsOnWord,
+    correctCount: draft.correctCount,
+    attempts: [],
+    recentIds: draft.recentIds,
+    feedback: null,
+    completed: false,
     fallbackReason,
   };
 }

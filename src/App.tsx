@@ -10,7 +10,7 @@ import SettingsPage from './pages/SettingsPage';
 import { useAppState } from './hooks/useAppState';
 import { getRouteFromHash, navigateTo, routeHref, type Route } from './utils/navigation';
 import { recordAttempt } from './utils/wordBank';
-import type { Attempt } from './data/types';
+import type { Attempt, DraftSession } from './data/types';
 
 const FULL_PAGE_ROUTES: readonly Route[] = [
   'home',
@@ -39,8 +39,16 @@ export default function App() {
     updateState((previous) => ({
       ...previous,
       sessionsCompleted: previous.sessionsCompleted + 1,
+      draft: null,
     }));
   }, [updateState]);
+
+  const handleDraftChange = useCallback(
+    (draft: DraftSession | null) => {
+      updateState((previous) => ({ ...previous, draft }));
+    },
+    [updateState],
+  );
 
   useEffect(() => {
     const handleHashChange = () => setRoute(getRouteFromHash(window.location.hash));
@@ -68,6 +76,9 @@ export default function App() {
           state={state}
           onStartPractice={() => handleNavigate('practice')}
           onOpenSettings={() => handleNavigate('settings')}
+          onLightning={() => handleNavigate('lightning')}
+          onReview={() => handleNavigate('review')}
+          onContestSetup={() => handleNavigate('contest-setup')}
         />
       )}
       {route === 'practice' && (
@@ -75,6 +86,7 @@ export default function App() {
           state={state}
           onAttempt={handleAttempt}
           onSessionComplete={handleSessionComplete}
+          onDraftChange={handleDraftChange}
           onOpenSettings={() => handleNavigate('settings')}
         />
       )}

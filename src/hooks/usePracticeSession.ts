@@ -5,6 +5,7 @@ import {
   advanceSession,
   createSessionState,
   submitAnswer,
+  toDraft,
   type PracticeSessionState,
 } from '../utils/session';
 
@@ -17,6 +18,8 @@ interface UsePracticeSessionOptions {
   mode?: PracticeMode;
   onAttempt?: (attempt: Attempt) => void;
   onSessionComplete?: (session: PracticeSessionState) => void;
+  onDraftChange?: (draft: ReturnType<typeof toDraft>) => void;
+  initialSession?: PracticeSessionState | null;
   now?: () => Date;
 }
 
@@ -36,6 +39,8 @@ export function usePracticeSession({
   mode = 'practice',
   onAttempt,
   onSessionComplete,
+  onDraftChange,
+  initialSession = null,
   now = () => new Date(),
 }: UsePracticeSessionOptions): UsePracticeSessionResult {
   const [status, setStatus] = useState<SessionStatus>('loading');
@@ -45,23 +50,26 @@ export function usePracticeSession({
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const prepare = useCallback(
-    (nextWords: readonly Word[], nextRecentIds: readonly string[]) => {
+    (nextWords: readonly Word[], nextRecentIds: readonly string[], resume = false) => {
       if (timerRef.current !== null) clearTimeout(timerRef.current);
       setStatus('loading');
       setSession(createSessionState([], [], fallbackReason));
       // Defer selection one tick so the loading state is rendered honestly.
       timerRef.current = setTimeout(() => {
         timerRef.current = null;
-        const prepared = createSessionState(nextWords, nextRecentIds, fallbackReason);
+        const prepared =
+          resume && initialSession
+            ? initialSession
+            : createSessionState(nextWords, nextRecentIds, fallbackReason);
         setSession(prepared);
         setStatus(prepared.queue.length === 0 ? 'empty' : 'active');
       }, 0);
     },
-    [fallbackReason],
+    [fallbackReason, initialSession],
   );
 
   useEffect(() => {
-    prepare(words, recentIds);
+    prepare(words, recentIds, true);
     return () => {
       if (timerRef.current !== null) clearTimeout(timerRef.current);
     };
@@ -77,20 +85,22 @@ export function usePracticeSession({
     const result = submitAnswer(session, session.input, mode, now());
     setSession(result.session);
     if (result.attempt) onAttempt?.(result.attempt);
-  }, [session, status, mode, now, onAttempt]);
+    onDraftChange?.(toDraft(result.session));
+  }, [session, status, mode, now, onAttempt, onDraftChange]);
 
   const next = useCallback(() => {
     const advanced = advanceSession(session);
     setSession(advanced);
+    onDraftChange?.(toDraft(advanced));
     if (advanced.completed) {
       setStatus('completed');
       onSessionComplete?.(advanced);
     }
-  }, [session, onSessionComplete]);
+  }, [session, onSessionComplete, onDraftChange]);
 
   const restart = useCallback(
     (nextWords?: readonly Word[], nextRecentIds?: readonly string[]) => {
-      prepare(nextWords ?? words, nextRecentIds ?? recentIds);
+      prepare(nextWords ?? words, nextRecentIds ?? recentIds, false);
     },
     [prepare, words, recentIds],
   );

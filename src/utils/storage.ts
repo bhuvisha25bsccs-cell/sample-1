@@ -1,4 +1,11 @@
-import { DIFFICULTIES, GRADES, type AppState, type Difficulty, type Grade } from '../data/types';
+import {
+  DIFFICULTIES,
+  GRADES,
+  type AppState,
+  type Difficulty,
+  type DraftSession,
+  type Grade,
+} from '../data/types';
 
 export const STORAGE_KEY = 'spellstreak.state.v1';
 
@@ -21,6 +28,7 @@ export function createDefaultState(): AppState {
     attempts: [],
     wordBank: [],
     sessionsCompleted: 0,
+    draft: null,
     contests: {
       config: null,
       results: [],
@@ -103,6 +111,22 @@ function parseWordBank(value: unknown): AppState['wordBank'] {
   });
 }
 
+function parseDraft(value: unknown): DraftSession | null {
+  if (!isRecord(value) || !Array.isArray(value.queueIds)) return null;
+  const queueIds = value.queueIds.filter((id): id is string => typeof id === 'string');
+  if (queueIds.length === 0) return null;
+  const recentIds = Array.isArray(value.recentIds)
+    ? value.recentIds.filter((id): id is string => typeof id === 'string')
+    : [];
+  return {
+    queueIds: queueIds.slice(0, 30),
+    index: Math.min(Math.max(0, asNonNegativeInt(value.index)), queueIds.length - 1),
+    attemptsOnWord: Math.min(3, asNonNegativeInt(value.attemptsOnWord)),
+    correctCount: asNonNegativeInt(value.correctCount),
+    recentIds: recentIds.slice(-20),
+  };
+}
+
 function parseContests(value: unknown): AppState['contests'] {
   if (!isRecord(value)) return { config: null, results: [] };
   const config = isRecord(value.config)
@@ -156,6 +180,7 @@ export function parseStoredState(raw: string | null | undefined): {
         attempts: parseAttempts(parsed.attempts),
         wordBank: parseWordBank(parsed.wordBank),
         sessionsCompleted: asNonNegativeInt(parsed.sessionsCompleted),
+        draft: parseDraft(parsed.draft),
         contests: parseContests(parsed.contests),
       },
       recovered: false,

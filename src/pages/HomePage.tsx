@@ -9,9 +9,20 @@ interface HomePageProps {
   state: AppState;
   onStartPractice: () => void;
   onOpenSettings: () => void;
+  onLightning: () => void;
+  onReview: () => void;
+  onContestSetup: () => void;
 }
 
-export default function HomePage({ state, onStartPractice, onOpenSettings }: HomePageProps) {
+export default function HomePage({
+  state,
+  onStartPractice,
+  onOpenSettings,
+  onLightning,
+  onReview,
+  onContestSetup,
+}: HomePageProps) {
+  const mistakesToReview = state.wordBank.filter((entry) => !entry.mastered).length;
   const summary = getProgressSummary(state);
 
   return (
@@ -24,8 +35,24 @@ export default function HomePage({ state, onStartPractice, onOpenSettings }: Hom
           go into your Word Bank so you can practise them again.
         </p>
         <div className="row">
-          <Button onClick={onStartPractice}>Start Practice</Button>
+          <Button onClick={onStartPractice}>
+            {state.draft ? 'Continue Practice' : 'Start Practice'}
+          </Button>
+          <Button variant="outline" onClick={onLightning}>
+            ⚡ Lightning Round
+          </Button>
+          <Button variant="outline" onClick={onReview} disabled={mistakesToReview === 0}>
+            Review Mistakes{mistakesToReview > 0 ? ` (${mistakesToReview})` : ''}
+          </Button>
+          <Button variant="ghost" onClick={onContestSetup}>
+            Set up a Spelling Bee
+          </Button>
         </div>
+        {state.draft && (
+          <p className="field__hint">
+            You have a practice session in progress — we will pick up at word {state.draft.index + 1}.
+          </p>
+        )}
       </header>
 
       <Card tone="warm" className="grade-banner">

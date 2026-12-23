@@ -5,10 +5,10 @@ import EmptyState from '../components/EmptyState';
 import FeedbackMessage from '../components/FeedbackMessage';
 import { gradeLabel } from '../components/GradePicker';
 import TextField from '../components/TextField';
-import type { Attempt, AppState } from '../data/types';
+import type { Attempt, AppState, DraftSession } from '../data/types';
 import { usePracticeSession } from '../hooks/usePracticeSession';
 import { useSpeech } from '../hooks/useSpeech';
-import type { PracticeSessionState } from '../utils/session';
+import { fromDraft, type PracticeSessionState } from '../utils/session';
 import { navigateTo } from '../utils/navigation';
 import { getDailySummary } from '../utils/progress';
 import { selectPracticeWords } from '../utils/wordSelection';
@@ -19,6 +19,7 @@ interface PracticePageProps {
   state: AppState;
   onAttempt: (attempt: Attempt) => void;
   onSessionComplete: (session: PracticeSessionState) => void;
+  onDraftChange: (draft: DraftSession | null) => void;
   onOpenSettings: () => void;
 }
 
@@ -26,6 +27,7 @@ export default function PracticePage({
   state,
   onAttempt,
   onSessionComplete,
+  onDraftChange,
   onOpenSettings,
 }: PracticePageProps) {
   const [soundMessage, setSoundMessage] = useState<string | null>(null);
@@ -44,11 +46,14 @@ export default function PracticePage({
     [grade, difficulty],
   );
 
+  const resumedSession = useMemo(() => fromDraft(state.draft, selection.fallbackReason), []);
   const { status, session, setInput, submit, next, restart } = usePracticeSession({
     words: selection.words,
     fallbackReason: selection.fallbackReason,
+    initialSession: resumedSession,
     onAttempt,
     onSessionComplete,
+    onDraftChange,
   });
 
   const word = session.queue[session.index] ?? null;
