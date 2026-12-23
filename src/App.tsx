@@ -140,7 +140,25 @@ export default function App() {
           }
         />
       )}
-      {route === 'contest' && <ContestPage />}
+      {route === 'contest' && (
+        <ContestPage
+          state={state}
+          onAttempt={handleAttempt}
+          onSessionComplete={handleSessionComplete}
+          onSaveResult={(score, total, title) =>
+            updateState((previous) => ({
+              ...previous,
+              contests: {
+                ...previous.contests,
+                results: [
+                  ...previous.contests.results,
+                  { title, score, total, completedAt: new Date().toISOString() },
+                ],
+              },
+            }))
+          }
+        />
+      )}
       {!FULL_PAGE_ROUTES.includes(route) && (
         <section className="page-section" aria-labelledby="placeholder-title">
           <div className="placeholder-card">
