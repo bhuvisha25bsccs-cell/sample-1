@@ -4,6 +4,8 @@ export const ROUTES = [
   'word-bank',
   'progress',
   'settings',
+  'review',
+  'lightning',
   'contest-setup',
   'contest',
 ] as const;

@@ -3,6 +3,7 @@ import AppShell from './components/AppShell';
 import HomePage from './pages/HomePage';
 import PracticePage from './pages/PracticePage';
 import WordBankPage from './pages/WordBankPage';
+import ReviewPage from './pages/ReviewPage';
 import ProgressPage from './pages/ProgressPage';
 import SettingsPage from './pages/SettingsPage';
 import { useAppState } from './hooks/useAppState';
@@ -10,7 +11,17 @@ import { getRouteFromHash, navigateTo, routeHref, type Route } from './utils/nav
 import { recordAttempt } from './utils/wordBank';
 import type { Attempt } from './data/types';
 
-const PRIMARY_ROUTES: readonly Route[] = ['home', 'practice', 'word-bank', 'progress', 'settings'];
+const FULL_PAGE_ROUTES: readonly Route[] = [
+  'home',
+  'practice',
+  'word-bank',
+  'progress',
+  'settings',
+  'review',
+  'lightning',
+  'contest-setup',
+  'contest',
+];
 
 export default function App() {
   const { state, setPreferences, updateState } = useAppState();
@@ -66,12 +77,19 @@ export default function App() {
           onOpenSettings={() => handleNavigate('settings')}
         />
       )}
-      {route === 'word-bank' && <WordBankPage />}
+      {route === 'word-bank' && (
+        <WordBankPage
+          state={state}
+          onStartPractice={() => handleNavigate('practice')}
+          onReview={() => handleNavigate('review')}
+        />
+      )}
       {route === 'progress' && <ProgressPage />}
+      {route === 'review' && <ReviewPage />}
       {route === 'settings' && (
         <SettingsPage state={state} onGradeChange={(grade) => setPreferences({ grade })} />
       )}
-      {!PRIMARY_ROUTES.includes(route) && (
+      {!FULL_PAGE_ROUTES.includes(route) && (
         <section className="page-section" aria-labelledby="placeholder-title">
           <div className="placeholder-card">
             <h1 id="placeholder-title">{route}</h1>

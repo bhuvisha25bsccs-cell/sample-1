@@ -347,6 +347,54 @@
   margin: 0;
 }
 
+.word-bank__actions {
+  justify-content: space-between;
+}
+
+.word-bank__actions p {
+  margin: 0;
+}
+
+.filter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.filter-tab {
+  min-height: var(--tap-target);
+  padding: var(--space-2) var(--space-4);
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.filter-tab--active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-primary-text);
+}
+
+.word-bank__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.word-bank__item-row {
+  justify-content: space-between;
+}
+
+.word-bank__spelling {
+  font-size: var(--text-lg);
+  margin-bottom: var(--space-1);
+}
+
 .text-button {
   background: none;
   border: 0;
