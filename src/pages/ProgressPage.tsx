@@ -2,6 +2,7 @@ import Button from '../components/Button';
 import Card from '../components/Card';
 import EmptyState from '../components/EmptyState';
 import StreakBadge from '../components/StreakBadge';
+import WeeklySummaryCard from '../components/WeeklySummaryCard';
 import type { AppState } from '../data/types';
 import { formatShortDate } from '../utils/dates';
 import { getProgressSummary } from '../utils/progress';
@@ -65,6 +66,8 @@ export default function ProgressPage({ state }: ProgressPageProps) {
           <p className="field__hint">Best streak: {summary.bestStreak} days</p>
         </div>
       </Card>
+
+      <WeeklySummaryCard state={state} />
 
       <Card>
         <h2>Recent activity</h2>
