@@ -10,6 +10,7 @@ import { usePracticeSession } from '../hooks/usePracticeSession';
 import { useSpeech } from '../hooks/useSpeech';
 import type { PracticeSessionState } from '../utils/session';
 import { navigateTo } from '../utils/navigation';
+import { getDailySummary } from '../utils/progress';
 import { selectPracticeWords } from '../utils/wordSelection';
 
 const SESSION_LENGTH = 8;
@@ -52,6 +53,12 @@ export default function PracticePage({
 
   const word = session.queue[session.index] ?? null;
   const total = session.queue.length;
+  const celebrating = Boolean(
+    state.preferences.celebrationsEnabled &&
+      session.feedback?.tone === 'success' &&
+      getDailySummary([...state.attempts, ...session.attempts]).complete &&
+      !getDailySummary(state.attempts).complete,
+  );
   const currentNumber = Math.min(session.index + 1, total);
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -172,9 +179,12 @@ export default function PracticePage({
           </form>
 
           {session.feedback && (
-            <FeedbackMessage tone={session.feedback.tone}>
-              {session.feedback.message}
-            </FeedbackMessage>
+            <div className={celebrating ? 'celebration-bounce' : undefined}>
+              <FeedbackMessage tone={session.feedback.tone}>
+                {session.feedback.message}
+                {celebrating && ' 🎉 Daily goal reached!'}
+              </FeedbackMessage>
+            </div>
           )}
 
           {session.feedback?.revealSpelling && word.example && (

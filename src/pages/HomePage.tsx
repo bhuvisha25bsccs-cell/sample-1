@@ -1,6 +1,7 @@
 import Button from '../components/Button';
 import Card from '../components/Card';
 import { gradeLabel } from '../components/GradePicker';
+import StreakBadge from '../components/StreakBadge';
 import { getProgressSummary } from '../utils/progress';
 import type { AppState } from '../data/types';
 
@@ -46,19 +47,25 @@ export default function HomePage({ state, onStartPractice, onOpenSettings }: Hom
             {summary.daily.attempted} / {summary.daily.goal}
           </p>
           <p className="stat-label">words practised today</p>
+          <progress
+            className="progress-bar"
+            value={summary.daily.attempted}
+            max={summary.daily.goal}
+            aria-label={`Daily goal: ${summary.daily.attempted} of ${summary.daily.goal} words practised`}
+          />
           <p className="field__hint">
-            {summary.daily.attempted === 0
-              ? 'No practice yet today — your first word is waiting!'
-              : `${summary.daily.correct} correct so far today.`}
+            {summary.daily.complete
+              ? `Daily goal reached! ${summary.daily.correct} correct today.`
+              : summary.daily.attempted === 0
+                ? 'No practice yet today — your first word is waiting!'
+                : `${summary.daily.correct} correct so far today. ${summary.daily.remaining} to go for your daily goal.`}
           </p>
         </Card>
 
         <Card>
           <p className="card__eyebrow">Current streak</p>
           <p className="stat-value">{summary.currentStreak}</p>
-          <p className="stat-label">
-            {summary.currentStreak === 1 ? 'day in a row' : 'days in a row'}
-          </p>
+          <StreakBadge days={summary.currentStreak} celebrate={summary.daily.complete && state.preferences.celebrationsEnabled} />
           <p className="field__hint">
             {summary.currentStreak === 0
               ? 'Practise today to begin your streak.'
