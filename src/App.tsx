@@ -10,6 +10,7 @@ import SettingsPage from './pages/SettingsPage';
 import { useAppState } from './hooks/useAppState';
 import { getRouteFromHash, navigateTo, routeHref, type Route } from './utils/navigation';
 import { recordAttempt } from './utils/wordBank';
+import { createDefaultState } from './utils/storage';
 import type { Attempt, DraftSession } from './data/types';
 
 const FULL_PAGE_ROUTES: readonly Route[] = [
@@ -25,7 +26,7 @@ const FULL_PAGE_ROUTES: readonly Route[] = [
 ];
 
 export default function App() {
-  const { state, setPreferences, updateState } = useAppState();
+  const { state, storageNotice, setPreferences, updateState } = useAppState();
   const [route, setRoute] = useState<Route>(() => getRouteFromHash(window.location.hash));
 
   const handleAttempt = useCallback(
@@ -114,7 +115,17 @@ export default function App() {
         />
       )}
       {route === 'settings' && (
-        <SettingsPage state={state} onGradeChange={(grade) => setPreferences({ grade })} />
+        <SettingsPage
+          state={state}
+          storageNotice={storageNotice}
+          onChangeGrade={(grade) => setPreferences({ grade })}
+          onChangeDifficulty={(difficulty) => setPreferences({ difficulty })}
+          onToggleSound={(soundEnabled) => setPreferences({ soundEnabled })}
+          onToggleCelebrations={(celebrationsEnabled) => setPreferences({ celebrationsEnabled })}
+          onResetPreferences={() =>
+            setPreferences(createDefaultState().preferences)
+          }
+        />
       )}
       {!FULL_PAGE_ROUTES.includes(route) && (
         <section className="page-section" aria-labelledby="placeholder-title">

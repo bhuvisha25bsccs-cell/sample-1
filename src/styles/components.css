@@ -534,6 +534,41 @@
   margin-bottom: var(--space-4);
 }
 
+.settings-toggles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.toggle-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  cursor: pointer;
+  min-height: var(--tap-target);
+}
+
+.toggle-row input {
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-top: 0.2rem;
+  accent-color: var(--color-primary);
+  flex: none;
+}
+
+.toggle-row > span {
+  display: flex;
+  flex-direction: column;
+}
+
+.confirm-box {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border: 2px solid #f0b4ac;
+  border-radius: var(--radius-md);
+  background: var(--color-error-bg);
+}
+
 .grade-banner__row {
   justify-content: space-between;
 }
