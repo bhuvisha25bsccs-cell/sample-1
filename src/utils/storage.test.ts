@@ -85,6 +85,29 @@ describe('guarded local storage parsing', () => {
     expect(state.wordBank[0].missCount).toBe(1);
   });
 
+  it('keeps Word Bank meanings across a save-and-reload round trip', () => {
+    const saved = parseStoredState(
+      JSON.stringify({
+        version: 1,
+        wordBank: [
+          {
+            wordId: '1-cat',
+            spelling: 'cat',
+            meaning: 'a small furry pet that says meow',
+            grade: 1,
+            missCount: 2,
+            reviewCount: 1,
+            lastMissedAt: '2026-06-08T10:00:00.000Z',
+            mastered: false,
+          },
+        ],
+      }),
+    );
+    const reloaded = parseStoredState(JSON.stringify(saved.state));
+    expect(reloaded.recovered).toBe(false);
+    expect(reloaded.state.wordBank[0].meaning).toBe('a small furry pet that says meow');
+  });
+
   it('uses defaults for invalid individual preference values', () => {
     const { state } = parseStoredState(
       JSON.stringify({ version: 1, preferences: { grade: 99, difficulty: 'impossible' } }),

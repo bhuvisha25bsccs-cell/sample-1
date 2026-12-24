@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { Attempt } from '../data/types';
-import { calculateStreak, getDailySummary, getWeeklySummary, getWordsLearned } from './progress';
+import {
+  calculateStreak,
+  getDailySummary,
+  getProgressSummary,
+  getWeeklySummary,
+  getWordsLearned,
+} from './progress';
+import { createDefaultState } from './storage';
 
 function attempt(date: Date, spelling: string, correct = true): Attempt {
   return {
@@ -21,6 +28,15 @@ describe('progress calculations', () => {
     expect(calculateStreak([], wednesday)).toEqual({ current: 0, best: 0 });
     expect(getDailySummary([], wednesday)).toMatchObject({ attempted: 0, correct: 0, remaining: 10 });
     expect(getWordsLearned([])).toBe(0);
+    expect(getProgressSummary(createDefaultState(), wednesday)).toMatchObject({
+      sessionsCompleted: 0,
+      wordsAttempted: 0,
+      correctAnswers: 0,
+      accuracy: 0,
+      currentStreak: 0,
+      bestStreak: 0,
+      recentActivity: [],
+    });
   });
 
   it('counts consecutive practice days for the current streak', () => {
