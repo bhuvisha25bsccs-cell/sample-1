@@ -143,6 +143,15 @@ export default function PracticePage({
               Word {currentNumber} of {total}
             </span>
             <span className="badge badge--neutral">{word.grade === grade ? `Grade ${word.grade}` : 'Extra practice'}</span>
+            {session.currentCorrectRun >= 2 && (
+              <span
+                className={`streak-badge${
+                  state.preferences.celebrationsEnabled ? ' streak-badge--celebrate' : ''
+                }`}
+              >
+                <span aria-hidden="true">🌟</span> {session.currentCorrectRun} in a row
+              </span>
+            )}
           </div>
 
           <progress
@@ -237,6 +246,11 @@ export default function PracticePage({
               You finished <strong>{total}</strong> {total === 1 ? 'question' : 'questions'} and
               spelled <strong>{session.correctCount}</strong> correctly. Nice effort!
             </p>
+            {session.bestCorrectRun >= 2 && (
+              <p className="field__hint">
+                Your best run was {session.bestCorrectRun} correct in a row. 🌟
+              </p>
+            )}
           </EmptyState>
         </Card>
       )}

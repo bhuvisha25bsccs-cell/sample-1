@@ -18,6 +18,9 @@ export interface PracticeSessionState {
   input: string;
   attemptsOnWord: number;
   correctCount: number;
+  /** Consecutive correct answers in this session (not persisted locally). */
+  currentCorrectRun: number;
+  bestCorrectRun: number;
   attempts: Attempt[];
   recentIds: string[];
   feedback: SessionFeedback | null;
@@ -36,6 +39,8 @@ export function createSessionState(
     input: '',
     attemptsOnWord: 0,
     correctCount: 0,
+    currentCorrectRun: 0,
+    bestCorrectRun: 0,
     attempts: [],
     recentIds: [...recentIds],
     feedback: null,
@@ -71,6 +76,8 @@ export function fromDraft(
     input: '',
     attemptsOnWord: draft.attemptsOnWord,
     correctCount: draft.correctCount,
+    currentCorrectRun: 0,
+    bestCorrectRun: 0,
     attempts: [],
     recentIds: draft.recentIds,
     feedback: null,
@@ -125,11 +132,17 @@ export function submitAnswer(
   };
   const attempts = [...session.attempts, attempt];
 
+  const currentCorrectRun = correct ? session.currentCorrectRun + 1 : 0;
+  const bestCorrectRun = Math.max(session.bestCorrectRun, currentCorrectRun);
+  const milestone = [3, 5, 8].includes(currentCorrectRun)
+    ? ` 🌟 ${currentCorrectRun} correct in a row!`
+    : '';
+
   let feedback: SessionFeedback;
   if (correct) {
     feedback = {
       tone: 'success',
-      message: `Great job! You spelled "${word.spelling}" correctly.`,
+      message: `Great job! You spelled "${word.spelling}" correctly.${milestone}`,
       revealSpelling: word.spelling,
       canAdvance: true,
     };
@@ -154,6 +167,8 @@ export function submitAnswer(
       input: '',
       attemptsOnWord: attemptNumber,
       correctCount: session.correctCount + (correct ? 1 : 0),
+      currentCorrectRun,
+      bestCorrectRun,
       attempts,
       feedback,
     },
@@ -168,6 +183,7 @@ export function revealAndSkip(session: PracticeSessionState): PracticeSessionSta
   return {
     ...session,
     input: '',
+    currentCorrectRun: 0,
     feedback: {
       tone: 'retry',
       message: `This word is "${word.spelling}". No worries — you can try it again later.`,

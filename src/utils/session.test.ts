@@ -62,6 +62,44 @@ describe('practice session progression', () => {
     expect(advanceSession(revealed).index).toBe(1);
   });
 
+  it('tracks consecutive correct answers and celebrates milestones without shaming mistakes', () => {
+    let session = createSessionState(words);
+    const day = new Date(2026, 3, 10, 9, 0, 0);
+    session = submitAnswer(session, 'cat', 'practice', day).session;
+    expect(session.currentCorrectRun).toBe(1);
+    expect(session.feedback?.message).not.toContain('in a row');
+
+    session = advanceSession(session);
+    session = submitAnswer(session, 'wrong', 'practice', day).session;
+    expect(session.currentCorrectRun).toBe(0);
+    expect(session.bestCorrectRun).toBe(1);
+    expect(session.feedback?.message).not.toContain('wrong');
+
+    session = submitAnswer(session, 'dog', 'practice', day).session;
+    expect(session.currentCorrectRun).toBe(1);
+
+    const revealed = revealAndSkip(session);
+    expect(revealed.currentCorrectRun).toBe(0);
+    expect(revealed.bestCorrectRun).toBe(1);
+  });
+
+  it('adds a positive milestone message at three correct in a row', () => {
+    let session = createSessionState([
+      ...words,
+      { id: '1-sun', spelling: 'sun', meaning: 'a star', grade: 1, difficulty: 'easy' },
+    ]);
+    let lastFeedback: string | undefined;
+    for (const answer of ['cat', 'dog', 'sun']) {
+      const submitted = submitAnswer(session, answer, 'practice', now);
+      session = submitted.session;
+      lastFeedback = submitted.session.feedback?.message;
+      session = advanceSession(session);
+    }
+    expect(session.currentCorrectRun).toBe(3);
+    expect(session.bestCorrectRun).toBe(3);
+    expect(lastFeedback).toContain('3 correct in a row');
+  });
+
   it('advances through the queue and marks the session completed', () => {
     let session = createSessionState(words);
     session = submitAnswer(session, 'cat', 'practice', now).session;
