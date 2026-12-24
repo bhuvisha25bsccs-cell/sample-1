@@ -134,8 +134,19 @@ export default function ContestPage({
 
       {phase === 'running' && status === 'empty' && (
         <Card>
-          <EmptyState icon="📚" title="No words for this contest">
-            <p>We could not load words for these settings. Try editing the contest setup.</p>
+          <EmptyState
+            icon="📚"
+            title="No words for this contest"
+            action={
+              <div className="row">
+                <Button onClick={() => navigateTo('contest-setup')}>Edit contest setup</Button>
+                <Button variant="outline" onClick={() => navigateTo('home')}>
+                  Back to Home
+                </Button>
+              </div>
+            }
+          >
+            <p>We could not load words for these settings. Try choosing a different grade or difficulty.</p>
           </EmptyState>
         </Card>
       )}

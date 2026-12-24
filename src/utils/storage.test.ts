@@ -68,6 +68,23 @@ describe('guarded local storage parsing', () => {
     expect(state.draft?.queueIds).toEqual(['3-mail']);
   });
 
+  it('drops duplicate Word Bank entries loaded from older saved data', () => {
+    const entry = {
+      wordId: '1-cat',
+      spelling: 'cat',
+      grade: 1,
+      missCount: 1,
+      reviewCount: 0,
+      lastMissedAt: '2026-06-08T10:00:00.000Z',
+      mastered: false,
+    };
+    const { state } = parseStoredState(
+      JSON.stringify({ version: 1, wordBank: [entry, { ...entry, missCount: 3 }] }),
+    );
+    expect(state.wordBank).toHaveLength(1);
+    expect(state.wordBank[0].missCount).toBe(1);
+  });
+
   it('uses defaults for invalid individual preference values', () => {
     const { state } = parseStoredState(
       JSON.stringify({ version: 1, preferences: { grade: 99, difficulty: 'impossible' } }),

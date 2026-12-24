@@ -91,12 +91,19 @@ function parseAttempts(value: unknown): AppState['attempts'] {
 
 function parseWordBank(value: unknown): AppState['wordBank'] {
   if (!Array.isArray(value)) return [];
+  const seen = new Set<string>();
   return value.flatMap((item) => {
     if (!isRecord(item)) return [];
     const grade = asGrade(item.grade);
-    if (typeof item.wordId !== 'string' || typeof item.spelling !== 'string' || grade === null) {
+    if (
+      typeof item.wordId !== 'string' ||
+      typeof item.spelling !== 'string' ||
+      grade === null ||
+      seen.has(item.wordId)
+    ) {
       return [];
     }
+    seen.add(item.wordId);
     return [
       {
         wordId: item.wordId,
