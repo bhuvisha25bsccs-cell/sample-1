@@ -1,16 +1,20 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Button from '../components/Button';
 import Card from '../components/Card';
 import FeedbackMessage from '../components/FeedbackMessage';
 import TextField from '../components/TextField';
 import type { Attempt, AppState } from '../data/types';
 import { useSpeech } from '../hooks/useSpeech';
+import { getLightningRoundConfig, LIGHTNING_ROUNDS, DEFAULT_LIGHTNING_SECONDS } from '../utils/lightning';
 import { navigateTo } from '../utils/navigation';
-import { createSessionState, submitAnswer, advanceSession, type PracticeSessionState } from '../utils/session';
+import {
+  advanceSession,
+  createSessionState,
+  revealAndSkip,
+  submitAnswer,
+  type PracticeSessionState,
+} from '../utils/session';
 import { selectPracticeWords } from '../utils/wordSelection';
-
-const ROUND_SECONDS = 60;
-const ROUND_WORDS = 8;
 
 interface LightningPageProps {
   state: AppState;
@@ -26,66 +30,62 @@ export default function LightningPage({
   onOpenSettings,
 }: LightningPageProps) {
   const [phase, setPhase] = useState<'ready' | 'running' | 'finished'>('ready');
-  const [secondsLeft, setSecondsLeft] = useState(ROUND_SECONDS);
+  const [selectedSeconds, setSelectedSeconds] = useState(DEFAULT_LIGHTNING_SECONDS);
+  const [secondsLeft, setSecondsLeft] = useState(DEFAULT_LIGHTNING_SECONDS);
   const [soundMessage, setSoundMessage] = useState<string | null>(null);
   const [timerAnnouncement, setTimerAnnouncement] = useState('');
+  const advancedSessionRef = useRef<PracticeSessionState | null>(null);
   const speech = useSpeech();
-
-  const selection = useMemo(
-    () =>
-      selectPracticeWords({
-        grade: state.preferences.grade,
-        difficulty: state.preferences.difficulty,
-        count: ROUND_WORDS,
-        recentIds: state.attempts.slice(-10).map((attempt) => attempt.wordId),
-      }),
-    [state.preferences.grade, state.preferences.difficulty, state.attempts],
-  );
+  const config = useMemo(() => getLightningRoundConfig(selectedSeconds), [selectedSeconds]);
 
   const [session, setSession] = useState<PracticeSessionState>(() =>
-    createSessionState(selection.words, [], selection.fallbackReason),
+    createSessionState([], [], null),
   );
 
+  // The timer only runs after the learner starts a round and is cleaned up on finish or navigation.
   useEffect(() => {
     if (phase !== 'running') return;
     const timer = window.setInterval(() => {
-      setSecondsLeft((previous) => {
-        if (previous <= 1) {
-          window.clearInterval(timer);
-          setPhase('finished');
-          return 0;
-        }
-        return previous - 1;
-      });
+      setSecondsLeft((previous) => Math.max(0, previous - 1));
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [phase]);
+  }, [phase, config.seconds]);
+
+  useEffect(() => {
+    if (phase === 'running' && secondsLeft === 0) {
+      speech.cancel();
+      setPhase('finished');
+    }
+  }, [phase, secondsLeft, speech.cancel]);
 
   useEffect(() => {
     if (phase !== 'running') return;
-    if (secondsLeft === 30) setTimerAnnouncement('30 seconds left.');
+    if (secondsLeft === 30 && config.seconds > 30) setTimerAnnouncement('30 seconds left.');
     else if (secondsLeft === 10) setTimerAnnouncement('10 seconds left.');
     else if (secondsLeft === 0) setTimerAnnouncement('Time is up!');
-  }, [phase, secondsLeft]);
+  }, [phase, secondsLeft, config.seconds]);
 
   const finishRound = (finishedSession: PracticeSessionState) => {
+    speech.cancel();
     setPhase('finished');
     onSessionComplete(finishedSession);
   };
 
   const startRound = () => {
     speech.cancel();
+    advancedSessionRef.current = null;
     setSoundMessage(null);
-    setSecondsLeft(ROUND_SECONDS);
+    setTimerAnnouncement('');
+    setSecondsLeft(config.seconds);
     const fresh = selectPracticeWords({
       grade: state.preferences.grade,
       difficulty: state.preferences.difficulty,
-      count: ROUND_WORDS,
+      count: config.words,
       recentIds: state.attempts.slice(-10).map((attempt) => attempt.wordId),
     });
     setSession(createSessionState(fresh.words, [], fresh.fallbackReason));
-    setPhase('running');
     setSoundMessage(fresh.fallbackUsed ? 'We mixed in a few nearby words for this round.' : null);
+    setPhase('running');
   };
 
   const word = session.queue[session.index] ?? null;
@@ -96,7 +96,9 @@ export default function LightningPage({
     speech.cancel();
     setSoundMessage(null);
     if (session.feedback?.canAdvance) {
-      // Guard against duplicate advancement from repeated clicks.
+      // Guard against duplicate submissions advancing more than one word.
+      if (advancedSessionRef.current === session) return;
+      advancedSessionRef.current = session;
       const advanced = advanceSession(session);
       setSession(advanced);
       if (advanced.completed) finishRound(advanced);
@@ -105,6 +107,12 @@ export default function LightningPage({
     const result = submitAnswer(session, session.input, 'lightning');
     setSession(result.session);
     if (result.attempt) onAttempt(result.attempt);
+  };
+
+  const handleReveal = () => {
+    if (phase !== 'running' || session.feedback?.canAdvance) return;
+    speech.cancel();
+    setSession(revealAndSkip(session));
   };
 
   const handlePlayWord = () => {
@@ -122,8 +130,8 @@ export default function LightningPage({
       <header className="page-header">
         <h1>Lightning Round</h1>
         <p className="page-header__intro">
-          Spell as many words as you can in {ROUND_SECONDS} seconds! Take your time to read each
-          clue — accuracy counts.
+          Pick a short round and spell as many words as you like! The clock is just for fun — no
+          penalties if time runs out.
         </p>
       </header>
 
@@ -134,10 +142,33 @@ export default function LightningPage({
       {phase === 'ready' && (
         <Card>
           <h2>Ready, set, spell!</h2>
-          <p>
-            You will get {ROUND_WORDS} words and {ROUND_SECONDS} seconds. Press <strong>Play Word</strong>{' '}
-            to hear each one, then type your answer.
-          </p>
+          <fieldset className="grade-picker" aria-describedby="lightning-round-hint">
+            <legend className="field__label">Round length</legend>
+            <p className="field__hint" id="lightning-round-hint">
+              Choose a short session. Standard Practice is always untimed.
+            </p>
+            <div className="grade-picker__options">
+              {LIGHTNING_ROUNDS.map((option) => (
+                <label
+                  key={option.seconds}
+                  className={`grade-option${
+                    selectedSeconds === option.seconds ? ' grade-option--selected' : ''
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="lightning-round-length"
+                    checked={selectedSeconds === option.seconds}
+                    onChange={() => setSelectedSeconds(option.seconds)}
+                  />
+                  <span>
+                    <strong>{option.label}</strong>
+                    <span className="field__hint"> · {option.words} words</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <div className="row">
             <Button onClick={startRound}>Start Lightning Round</Button>
             <Button variant="outline" onClick={onOpenSettings}>
@@ -164,8 +195,8 @@ export default function LightningPage({
           <progress
             className="progress-bar"
             value={secondsLeft}
-            max={ROUND_SECONDS}
-            aria-label={`Time left: ${secondsLeft} of ${ROUND_SECONDS} seconds`}
+            max={config.seconds}
+            aria-label={`Time left: ${secondsLeft} of ${config.seconds} seconds`}
           />
 
           <div className="word-prompt" aria-labelledby="lightning-clue-label">
@@ -193,9 +224,16 @@ export default function LightningPage({
               spellCheck={false}
               aria-invalid={session.feedback?.tone === 'error' ? true : undefined}
             />
-            <Button type="submit">
-              {session.feedback?.canAdvance ? 'Next word' : 'Submit'}
-            </Button>
+            <div className="row">
+              <Button type="submit">
+                {session.feedback?.canAdvance ? 'Next word' : 'Submit'}
+              </Button>
+              {!session.feedback?.canAdvance && (
+                <Button type="button" variant="ghost" onClick={handleReveal}>
+                  Reveal answer / Skip word
+                </Button>
+              )}
+            </div>
           </form>
 
           {session.feedback && (
@@ -208,7 +246,7 @@ export default function LightningPage({
 
       {phase === 'finished' && (
         <Card>
-          <h2>Time is up! ⚡</h2>
+          <h2>{secondsLeft === 0 ? 'Time is up! ⚡' : 'Round complete! ⚡'}</h2>
           <p>
             You spelled <strong>{session.correctCount}</strong> out of{' '}
             <strong>{session.attempts.length}</strong> answers correctly.
