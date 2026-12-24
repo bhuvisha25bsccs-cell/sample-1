@@ -3,6 +3,7 @@ import Button from '../components/Button';
 import Card from '../components/Card';
 import EmptyState from '../components/EmptyState';
 import FeedbackMessage from '../components/FeedbackMessage';
+import SpeakAnswer from '../components/SpeakAnswer';
 import TextField from '../components/TextField';
 import { getWordById } from '../data/words';
 import type { AppState, Attempt, Word } from '../data/types';
@@ -150,6 +151,14 @@ export default function ReviewPage({ state, onAttempt, onSessionComplete }: Revi
           </div>
 
           <form onSubmit={handleSubmit} className="practice-form" noValidate>
+            <SpeakAnswer
+              onTranscript={setInput}
+              onBeforeStart={() => {
+                speech.cancel();
+                setSoundMessage(null);
+              }}
+              active={!session.feedback?.canAdvance}
+            />
             <TextField
               label="Type the spelling"
               value={session.input}

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Button from '../components/Button';
 import Card from '../components/Card';
 import FeedbackMessage from '../components/FeedbackMessage';
+import SpeakAnswer from '../components/SpeakAnswer';
 import TextField from '../components/TextField';
 import type { Attempt, AppState } from '../data/types';
 import { useSpeech } from '../hooks/useSpeech';
@@ -212,6 +213,16 @@ export default function LightningPage({
           </div>
 
           <form onSubmit={handleSubmit} className="practice-form" noValidate>
+            <SpeakAnswer
+              onTranscript={(transcript) =>
+                setSession((previous) => ({ ...previous, input: transcript, feedback: null }))
+              }
+              onBeforeStart={() => {
+                speech.cancel();
+                setSoundMessage(null);
+              }}
+              active={!session.feedback?.canAdvance}
+            />
             <TextField
               label="Type the spelling"
               value={session.input}
