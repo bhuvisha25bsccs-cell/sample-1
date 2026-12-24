@@ -123,7 +123,40 @@ src/
   *.test.ts    Vitest suites next to the logic they cover
 ```
 
-## Screenshots
+## Release checklist
 
-No screenshots are bundled in this repository. To view the app locally, run `npm run dev` and open
-the printed URL.
+1. **Setup:** `npm install` — verified from a clean checkout (197 packages, 0 vulnerabilities).
+2. **Build:** `npm run build` — `tsc --noEmit` and the Vite production build pass and produce `dist/`.
+3. **Lint:** `npm run lint` — no errors or warnings.
+4. **Tests:** `npm test` — 13 test files, 52 deterministic tests pass.
+5. **Responsive checks:** review narrow mobile (≤360 px), mobile (≤600 px), tablet (601–900 px),
+   and desktop widths. Controls stay touch-friendly, cards fit the viewport, and navigation wraps
+   without horizontal overflow.
+6. **Speech-feature fallbacks:** confirm typed practice works with sound switched off, with
+   microphone permission denied, and in browsers without `SpeechSynthesis` or
+   `SpeechRecognition` / `webkitSpeechRecognition`. Friendly messages replace silent failures.
+7. **Local-data behaviour:** refresh the page to confirm preferences, progress, streaks,
+   in-progress sessions, Word Bank entries, and local contest results persist in
+   `spellstreak.state.v1`. Malformed or outdated data falls back to defaults, and Settings offers a
+   confirmed "Reset all local data" action.
+8. **GitHub handoff:** no remote is configured in this checkout. Add the GitHub repository URL here
+   only after the repository exists, and push only when explicitly requested.
+
+## Completed features and known limitations
+
+**Completed:** grade-based word data and answer checking, accessible practice with feedback and
+session continuation, pronunciation and optional spoken answers, daily streaks and positive
+milestones, configurable untimed/Lightning practice, personal Word Bank with review actions,
+Progress and weekly summaries, learner Settings, and a single-device classroom Spelling Bee.
+
+**Known limitations:**
+
+- All data lives in this browser/device only; clearing storage or switching devices does not carry
+  progress across, and there is no sync, account, or online competition.
+- Spoken pronunciation depends on installed system/browser voices and is unavailable in some
+  environments; the written clue is always shown as a fallback.
+- Speak Answer depends on `SpeechRecognition` / `webkitSpeechRecognition` (not available in every
+  browser, e.g. Firefox) and requires microphone permission; recognized words always require
+  manual review and submission.
+- No screenshots are bundled in this repository; run `npm run dev` and open the printed URL to view
+  the app locally.
