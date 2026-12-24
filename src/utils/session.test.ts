@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Word } from '../data/types';
-import { advanceSession, createSessionState, currentWord, submitAnswer } from './session';
+import { advanceSession, createSessionState, currentWord, revealAndSkip, submitAnswer } from './session';
 
 const words: Word[] = [
   { id: '1-cat', spelling: 'cat', meaning: 'a small furry pet', grade: 1, difficulty: 'easy' },
@@ -47,6 +47,19 @@ describe('practice session progression', () => {
     expect(final.session.feedback?.canAdvance).toBe(true);
     expect(final.session.feedback?.revealSpelling).toBe('cat');
     expect(final.session.attempts).toHaveLength(3);
+  });
+
+  it('offers a reveal/skip action that shows the spelling without counting a correct answer', () => {
+    let session = createSessionState(words);
+    session = submitAnswer(session, 'catt', 'practice', now).session;
+    expect(session.feedback?.canAdvance).toBe(false);
+
+    const revealed = revealAndSkip(session);
+    expect(revealed.feedback?.canAdvance).toBe(true);
+    expect(revealed.feedback?.revealSpelling).toBe('cat');
+    expect(revealed.correctCount).toBe(0);
+    expect(revealed.attempts).toHaveLength(1);
+    expect(advanceSession(revealed).index).toBe(1);
   });
 
   it('advances through the queue and marks the session completed', () => {

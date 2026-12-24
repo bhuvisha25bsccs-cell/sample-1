@@ -43,7 +43,7 @@ export default function ReviewPage({ state, onAttempt, onSessionComplete }: Revi
       });
   }, [state.wordBank]);
 
-  const { status, session, setInput, submit, next, restart } = usePracticeSession({
+  const { status, session, setInput, submit, reveal, next, restart } = usePracticeSession({
     words: reviewWords,
     mode: 'review',
     onAttempt,
@@ -62,6 +62,12 @@ export default function ReviewPage({ state, onAttempt, onSessionComplete }: Revi
     } else {
       submit();
     }
+  };
+
+  const handleReveal = () => {
+    speech.cancel();
+    setSoundMessage(null);
+    reveal();
   };
 
   const handlePlayWord = () => {
@@ -155,7 +161,14 @@ export default function ReviewPage({ state, onAttempt, onSessionComplete }: Revi
               disabled={Boolean(session.feedback?.canAdvance)}
               aria-invalid={session.feedback?.tone === 'error' ? true : undefined}
             />
-            <Button type="submit">{session.feedback?.canAdvance ? 'Next word' : 'Submit'}</Button>
+            <div className="row">
+              <Button type="submit">{session.feedback?.canAdvance ? 'Next word' : 'Submit'}</Button>
+              {!session.feedback?.canAdvance && (
+                <Button type="button" variant="ghost" onClick={handleReveal}>
+                  Reveal answer / Skip word
+                </Button>
+              )}
+            </div>
           </form>
 
           {session.feedback && (

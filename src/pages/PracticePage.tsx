@@ -47,7 +47,7 @@ export default function PracticePage({
   );
 
   const resumedSession = useMemo(() => fromDraft(state.draft, selection.fallbackReason), []);
-  const { status, session, setInput, submit, next, restart } = usePracticeSession({
+  const { status, session, setInput, submit, reveal, next, restart } = usePracticeSession({
     words: selection.words,
     fallbackReason: selection.fallbackReason,
     initialSession: resumedSession,
@@ -75,6 +75,12 @@ export default function PracticePage({
     } else {
       submit();
     }
+  };
+
+  const handleReveal = () => {
+    speech.cancel();
+    setSoundMessage(null);
+    reveal();
   };
 
   const handlePlayWord = () => {
@@ -182,9 +188,20 @@ export default function PracticePage({
               {session.feedback?.canAdvance ? (
                 <Button type="submit">Next word</Button>
               ) : (
-                <Button type="submit">Submit</Button>
+                <>
+                  <Button type="submit">Submit</Button>
+                  <Button type="button" variant="ghost" onClick={handleReveal}>
+                    Reveal answer / Skip word
+                  </Button>
+                </>
               )}
             </div>
+            {!session.feedback?.canAdvance && (
+              <p className="field__hint">
+                Wrong guesses are fine — try again, or reveal the answer to move on without any
+                penalty.
+              </p>
+            )}
           </form>
 
           {session.feedback && (
@@ -217,8 +234,8 @@ export default function PracticePage({
             }
           >
             <p>
-              You spelled <strong>{session.correctCount}</strong> out of <strong>{total}</strong>{' '}
-              words correctly. Nice effort!
+              You finished <strong>{total}</strong> {total === 1 ? 'question' : 'questions'} and
+              spelled <strong>{session.correctCount}</strong> correctly. Nice effort!
             </p>
           </EmptyState>
         </Card>

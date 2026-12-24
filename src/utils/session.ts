@@ -161,6 +161,22 @@ export function submitAnswer(
   };
 }
 
+/** Lets a stuck learner see the spelling and move on without counting it as correct. */
+export function revealAndSkip(session: PracticeSessionState): PracticeSessionState {
+  const word = currentWord(session);
+  if (session.completed || !word) return session;
+  return {
+    ...session,
+    input: '',
+    feedback: {
+      tone: 'retry',
+      message: `This word is "${word.spelling}". No worries — you can try it again later.`,
+      revealSpelling: word.spelling,
+      canAdvance: true,
+    },
+  };
+}
+
 export function advanceSession(session: PracticeSessionState): PracticeSessionState {
   const word = currentWord(session);
   const recentIds = word ? [...session.recentIds, word.id].slice(-20) : session.recentIds;

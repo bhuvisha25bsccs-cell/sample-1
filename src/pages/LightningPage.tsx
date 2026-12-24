@@ -96,6 +96,7 @@ export default function LightningPage({
     speech.cancel();
     setSoundMessage(null);
     if (session.feedback?.canAdvance) {
+      // Guard against duplicate advancement from repeated clicks.
       const advanced = advanceSession(session);
       setSession(advanced);
       if (advanced.completed) finishRound(advanced);

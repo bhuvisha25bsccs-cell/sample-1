@@ -4,6 +4,7 @@ import type { FallbackReason } from '../utils/wordSelection';
 import {
   advanceSession,
   createSessionState,
+  revealAndSkip,
   submitAnswer,
   toDraft,
   type PracticeSessionState,
@@ -28,6 +29,7 @@ export interface UsePracticeSessionResult {
   session: PracticeSessionState;
   setInput: (value: string) => void;
   submit: () => void;
+  reveal: () => void;
   next: () => void;
   restart: (words?: readonly Word[], recentIds?: readonly string[]) => void;
 }
@@ -88,7 +90,16 @@ export function usePracticeSession({
     onDraftChange?.(toDraft(result.session));
   }, [session, status, mode, now, onAttempt, onDraftChange]);
 
+  const reveal = useCallback(() => {
+    if (status !== 'active' || session.completed || session.feedback?.canAdvance) return;
+    const revealed = revealAndSkip(session);
+    setSession(revealed);
+    onDraftChange?.(toDraft(revealed));
+  }, [session, status, onDraftChange]);
+
   const next = useCallback(() => {
+    // Only advance once per resolved word, so repeated clicks cannot skip extra questions.
+    if (status !== 'active' || session.completed || !session.feedback?.canAdvance) return;
     const advanced = advanceSession(session);
     setSession(advanced);
     onDraftChange?.(toDraft(advanced));
@@ -96,7 +107,7 @@ export function usePracticeSession({
       setStatus('completed');
       onSessionComplete?.(advanced);
     }
-  }, [session, onSessionComplete, onDraftChange]);
+  }, [session, status, onSessionComplete, onDraftChange]);
 
   const restart = useCallback(
     (nextWords?: readonly Word[], nextRecentIds?: readonly string[]) => {
@@ -105,5 +116,5 @@ export function usePracticeSession({
     [prepare, words, recentIds],
   );
 
-  return { status, session, setInput, submit, next, restart };
+  return { status, session, setInput, submit, reveal, next, restart };
 }
