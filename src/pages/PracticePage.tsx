@@ -68,9 +68,9 @@ export default function PracticePage({
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    speech.cancel();
+    setSoundMessage(null);
     if (session.feedback?.canAdvance) {
-      speech.cancel();
-      setSoundMessage(null);
       next();
     } else {
       submit();
@@ -107,7 +107,9 @@ export default function PracticePage({
         </FeedbackMessage>
       )}
 
-      {soundMessage && <FeedbackMessage tone="info">{soundMessage}</FeedbackMessage>}
+      {(soundMessage ?? speech.error) && (
+        <FeedbackMessage tone="info">{soundMessage ?? speech.error}</FeedbackMessage>
+      )}
 
       {status === 'loading' && (
         <Card role="status" aria-live="polite">

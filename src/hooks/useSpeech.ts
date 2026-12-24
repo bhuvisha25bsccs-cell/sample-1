@@ -33,6 +33,8 @@ export function isSpeechSupported(): boolean {
 export interface UseSpeechResult {
   supported: boolean;
   isSpeaking: boolean;
+  /** Friendly message when speech fails asynchronously, for visible fallback feedback. */
+  error: string | null;
   speak: (word: string) => SpeakResult;
   cancel: () => void;
 }
@@ -40,6 +42,7 @@ export interface UseSpeechResult {
 export function useSpeech(): UseSpeechResult {
   const supported = isSpeechSupported();
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const voicesRef = useRef<SpeechVoiceLike[]>([]);
 
   useEffect(() => {
@@ -56,28 +59,41 @@ export function useSpeech(): UseSpeechResult {
     synth.addEventListener?.('voiceschanged', refreshVoices);
     return () => {
       synth.removeEventListener?.('voiceschanged', refreshVoices);
-      synth.cancel();
+      try {
+        synth.cancel();
+      } catch {
+        // Some browsers throw on cancel during teardown; practice still works without sound.
+      }
     };
   }, [supported]);
 
   const cancel = useCallback(() => {
-    if (supported) window.speechSynthesis.cancel();
+    if (supported) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // Ignore cancellation failures so navigation and submission are never blocked.
+      }
+    }
     setIsSpeaking(false);
+    setError(null);
   }, [supported]);
 
   const speak = useCallback(
     (word: string): SpeakResult => {
       if (!supported) {
-        return {
-          ok: false,
-          message: 'Sound is not available in this browser. Use the clue to spell the word.',
-        };
+        const message = 'Sound is not available in this browser. Use the clue to spell the word.';
+        setError(message);
+        return { ok: false, message };
       }
       if (!word.trim()) {
-        return { ok: false, message: 'There is no word to play right now.' };
+        const message = 'There is no word to play right now.';
+        setError(message);
+        return { ok: false, message };
       }
 
       try {
+        setError(null);
         window.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(word);
         const voice = selectEnglishVoice(voicesRef.current);
@@ -86,21 +102,24 @@ export function useSpeech(): UseSpeechResult {
         utterance.rate = 0.85;
         utterance.onstart = () => setIsSpeaking(true);
         utterance.onend = () => setIsSpeaking(false);
-        utterance.onerror = () => {
+        utterance.onerror = (event) => {
           setIsSpeaking(false);
+          // Cancellation is normal when advancing to the next word; only report real failures.
+          if (event.error !== 'interrupted' && event.error !== 'canceled') {
+            setError('We could not play the word right now. Please try again or use the clue.');
+          }
         };
         window.speechSynthesis.speak(utterance);
         return { ok: true, message: 'Playing the word now.' };
       } catch {
+        const message = 'We could not play the word right now. Please try again or use the clue.';
         setIsSpeaking(false);
-        return {
-          ok: false,
-          message: 'We could not play the word right now. Please try again or use the clue.',
-        };
+        setError(message);
+        return { ok: false, message };
       }
     },
     [supported],
   );
 
-  return { supported, isSpeaking, speak, cancel };
+  return { supported, isSpeaking, error, speak, cancel };
 }

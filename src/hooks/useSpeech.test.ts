@@ -1,5 +1,24 @@
-import { describe, expect, it } from 'vitest';
-import { selectEnglishVoice } from './useSpeech';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { isSpeechSupported, selectEnglishVoice } from './useSpeech';
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe('isSpeechSupported', () => {
+  it('reports unsupported when the browser APIs are missing', () => {
+    vi.stubGlobal('window', {});
+    expect(isSpeechSupported()).toBe(false);
+  });
+
+  it('reports supported when speechSynthesis and SpeechSynthesisUtterance exist', () => {
+    vi.stubGlobal('window', {
+      speechSynthesis: { speak: () => {}, cancel: () => {} },
+      SpeechSynthesisUtterance: function Utterance() {},
+    });
+    expect(isSpeechSupported()).toBe(true);
+  });
+});
 
 describe('selectEnglishVoice', () => {
   it('prefers en-US English voices', () => {

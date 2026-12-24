@@ -93,6 +93,8 @@ export default function LightningPage({
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!word || phase !== 'running') return;
+    speech.cancel();
+    setSoundMessage(null);
     if (session.feedback?.canAdvance) {
       const advanced = advanceSession(session);
       setSession(advanced);
@@ -123,6 +125,10 @@ export default function LightningPage({
           clue — accuracy counts.
         </p>
       </header>
+
+      {(soundMessage ?? speech.error) && (
+        <FeedbackMessage tone="info">{soundMessage ?? speech.error}</FeedbackMessage>
+      )}
 
       {phase === 'ready' && (
         <Card>
@@ -160,8 +166,6 @@ export default function LightningPage({
             max={ROUND_SECONDS}
             aria-label={`Time left: ${secondsLeft} of ${ROUND_SECONDS} seconds`}
           />
-
-          {soundMessage && <FeedbackMessage tone="info">{soundMessage}</FeedbackMessage>}
 
           <div className="word-prompt" aria-labelledby="lightning-clue-label">
             <p id="lightning-clue-label" className="card__eyebrow">

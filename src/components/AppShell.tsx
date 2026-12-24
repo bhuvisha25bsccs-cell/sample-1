@@ -1,15 +1,17 @@
 import type { ReactNode } from 'react';
 import { APP_NAME } from '../appMeta';
+import FeedbackMessage from './FeedbackMessage';
 import { PRIMARY_NAV, routeHref, type Route } from '../utils/navigation';
 import '../styles/layout.css';
 
 interface AppShellProps {
   activeRoute: Route;
   onNavigate: (route: Route) => void;
+  notice?: string | null;
   children: ReactNode;
 }
 
-export default function AppShell({ activeRoute, onNavigate, children }: AppShellProps) {
+export default function AppShell({ activeRoute, onNavigate, notice, children }: AppShellProps) {
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main-content">
@@ -75,6 +77,11 @@ export default function AppShell({ activeRoute, onNavigate, children }: AppShell
       </header>
 
       <main id="main-content" className="app-main" tabIndex={-1}>
+        {notice && (
+          <div className="global-notice">
+            <FeedbackMessage tone="info">{notice}</FeedbackMessage>
+          </div>
+        )}
         {children}
       </main>
 

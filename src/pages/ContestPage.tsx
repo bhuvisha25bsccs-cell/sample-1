@@ -54,9 +54,9 @@ export default function ContestPage({
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    speech.cancel();
+    setSoundMessage(null);
     if (session.feedback?.canAdvance) {
-      speech.cancel();
-      setSoundMessage(null);
       next();
     } else {
       submit();
@@ -106,6 +106,10 @@ export default function ContestPage({
         </p>
       </header>
 
+      {(soundMessage ?? speech.error) && (
+        <FeedbackMessage tone="info">{soundMessage ?? speech.error}</FeedbackMessage>
+      )}
+
       {phase === 'ready' && (
         <Card>
           <h2>Ready to begin?</h2>
@@ -152,8 +156,6 @@ export default function ContestPage({
             max={session.queue.length}
             aria-label={`Contest progress: word ${session.index + 1} of ${session.queue.length}`}
           />
-
-          {soundMessage && <FeedbackMessage tone="info">{soundMessage}</FeedbackMessage>}
 
           <div className="word-prompt" aria-labelledby="contest-clue-label">
             <p id="contest-clue-label" className="card__eyebrow">

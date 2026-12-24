@@ -55,9 +55,9 @@ export default function ReviewPage({ state, onAttempt, onSessionComplete }: Revi
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    speech.cancel();
+    setSoundMessage(null);
     if (session.feedback?.canAdvance) {
-      speech.cancel();
-      setSoundMessage(null);
       next();
     } else {
       submit();
@@ -83,6 +83,10 @@ export default function ReviewPage({ state, onAttempt, onSessionComplete }: Revi
           just like in normal practice.
         </p>
       </header>
+
+      {(soundMessage ?? speech.error) && (
+        <FeedbackMessage tone="info">{soundMessage ?? speech.error}</FeedbackMessage>
+      )}
 
       {status === 'loading' && (
         <Card role="status" aria-live="polite">
@@ -126,8 +130,6 @@ export default function ReviewPage({ state, onAttempt, onSessionComplete }: Revi
             max={total}
             aria-label={`Review progress: word ${session.index + 1} of ${total}`}
           />
-
-          {soundMessage && <FeedbackMessage tone="info">{soundMessage}</FeedbackMessage>}
 
           <div className="word-prompt" aria-labelledby="review-clue-label">
             <p id="review-clue-label" className="card__eyebrow">

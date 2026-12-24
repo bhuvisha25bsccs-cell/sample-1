@@ -73,7 +73,7 @@ export default function App() {
   };
 
   return (
-    <AppShell activeRoute={route} onNavigate={handleNavigate}>
+    <AppShell activeRoute={route} onNavigate={handleNavigate} notice={storageNotice}>
       {route === 'home' && (
         <HomePage
           state={state}
@@ -159,15 +159,13 @@ export default function App() {
         />
       )}
       {!FULL_PAGE_ROUTES.includes(route) && (
-        <section className="page-section" aria-labelledby="placeholder-title">
+        <section className="page-section" aria-labelledby="not-found-title">
           <div className="placeholder-card">
-            <h1 id="placeholder-title">{route}</h1>
-            <p>
-              This area is coming soon.{' '}
-              <a href={routeHref('home')} onClick={(e) => handleLinkNavigation(e, 'home')}>
-                Back to Home
-              </a>
-            </p>
+            <h1 id="not-found-title">We could not find that page</h1>
+            <p>No worries — let's head back to your spelling dashboard.</p>
+            <a href={routeHref('home')} onClick={(e) => handleLinkNavigation(e, 'home')}>
+              Back to Home
+            </a>
           </div>
         </section>
       )}
