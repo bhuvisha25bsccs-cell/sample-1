@@ -31,6 +31,8 @@ export interface Attempt {
 export interface WordBankEntry {
   wordId: string;
   spelling: string;
+  /** Optional for entries saved before meanings were stored. */
+  meaning?: string;
   grade: Grade;
   missCount: number;
   reviewCount: number;

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Button from '../components/Button';
 import Card from '../components/Card';
 import EmptyState from '../components/EmptyState';
+import { getWordById } from '../data/words';
 import type { AppState, WordBankEntry } from '../data/types';
 import { formatShortDate } from '../utils/dates';
 
@@ -11,6 +12,9 @@ interface WordBankPageProps {
   state: AppState;
   onStartPractice: () => void;
   onReview: () => void;
+  onPracticeWord: (wordId: string) => void;
+  onMarkReviewed: (wordId: string) => void;
+  onRemoveWord: (wordId: string) => void;
 }
 
 const FILTER_LABELS: Record<BankFilter, string> = {
@@ -19,7 +23,18 @@ const FILTER_LABELS: Record<BankFilter, string> = {
   mastered: 'Mastered',
 };
 
-export default function WordBankPage({ state, onStartPractice, onReview }: WordBankPageProps) {
+function displayMeaning(entry: WordBankEntry): string {
+  return entry.meaning ?? getWordById(entry.wordId)?.meaning ?? 'Saved from your practice';
+}
+
+export default function WordBankPage({
+  state,
+  onStartPractice,
+  onReview,
+  onPracticeWord,
+  onMarkReviewed,
+  onRemoveWord,
+}: WordBankPageProps) {
   const [filter, setFilter] = useState<BankFilter>('all');
   const entries = state.wordBank;
   const needsPractice = entries.filter((entry) => !entry.mastered).length;
@@ -36,8 +51,8 @@ export default function WordBankPage({ state, onStartPractice, onReview }: WordB
       <header className="page-header">
         <h1>Word Bank</h1>
         <p className="page-header__intro">
-          Every word you miss during practice is saved here so you can try it again. Your Word Bank
-          stays in this browser.
+          Every word you miss during practice is saved here with its meaning so you can try it
+          again. Your Word Bank stays in this browser.
         </p>
       </header>
 
@@ -94,8 +109,10 @@ export default function WordBankPage({ state, onStartPractice, onReview }: WordB
                     <div className="row word-bank__item-row">
                       <div>
                         <h2 className="word-bank__spelling">{entry.spelling}</h2>
+                        <p className="word-bank__meaning">{displayMeaning(entry)}</p>
                         <p className="field__hint">
-                          Grade {entry.grade} · missed {entry.missCount}{' '}
+                          Grade {entry.grade} · reviewed {entry.reviewCount}{' '}
+                          {entry.reviewCount === 1 ? 'time' : 'times'} · missed {entry.missCount}{' '}
                           {entry.missCount === 1 ? 'time' : 'times'}
                           {entry.lastMissedAt ? ` · last on ${formatShortDate(entry.lastMissedAt)}` : ''}
                         </p>
@@ -105,6 +122,23 @@ export default function WordBankPage({ state, onStartPractice, onReview }: WordB
                       >
                         {entry.mastered ? 'Mastered' : 'Needs practice'}
                       </span>
+                    </div>
+                    <div className="row word-bank__controls">
+                      <Button variant="outline" onClick={() => onPracticeWord(entry.wordId)}>
+                        Practise
+                      </Button>
+                      {!entry.mastered && (
+                        <Button variant="ghost" onClick={() => onMarkReviewed(entry.wordId)}>
+                          Mark reviewed
+                        </Button>
+                      )}
+                      <Button
+                        variant="ghost"
+                        onClick={() => onRemoveWord(entry.wordId)}
+                        aria-label={`Remove ${entry.spelling} from your Word Bank`}
+                      >
+                        Remove
+                      </Button>
                     </div>
                   </Card>
                 </li>

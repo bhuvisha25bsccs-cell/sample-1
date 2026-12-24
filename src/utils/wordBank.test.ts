@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AppState, Attempt } from '../data/types';
 import { createDefaultState } from './storage';
-import { recordAttempt } from './wordBank';
+import { markWordReviewed, recordAttempt, removeWord, saveWordForReview } from './wordBank';
 
 const baseAttempt: Attempt = {
   wordId: '1-cat',
@@ -21,6 +21,7 @@ describe('personal Word Bank updates', () => {
       {
         wordId: '1-cat',
         spelling: 'cat',
+        meaning: 'a small furry pet that says meow',
         grade: 1,
         missCount: 1,
         reviewCount: 0,
@@ -76,5 +77,32 @@ describe('personal Word Bank updates', () => {
       correct: true,
     });
     expect(result.wordBank).toEqual([]);
+  });
+
+  it('saves a word once, marks it reviewed and removes it locally', () => {
+    const day = new Date(2026, 3, 10, 9, 0, 0);
+    let state = saveWordForReview(
+      createDefaultState(),
+      { wordId: '1-cat', spelling: 'cat', grade: 1 },
+      day,
+    );
+    expect(state.wordBank).toHaveLength(1);
+    expect(state.wordBank[0].meaning).toBe('a small furry pet that says meow');
+    expect(state.wordBank[0].mastered).toBe(false);
+
+    const duplicate = saveWordForReview(state, {
+      wordId: '1-cat',
+      spelling: 'cat',
+      grade: 1,
+      meaning: 'a different meaning',
+    });
+    expect(duplicate).toBe(state);
+
+    state = markWordReviewed(state, '1-cat');
+    expect(state.wordBank[0].mastered).toBe(true);
+    expect(state.wordBank[0].reviewCount).toBe(1);
+
+    state = removeWord(state, '1-cat');
+    expect(state.wordBank).toEqual([]);
   });
 });

@@ -473,6 +473,23 @@
   margin-bottom: var(--space-1);
 }
 
+.word-bank__meaning {
+  margin: 0 0 var(--space-1);
+  font-weight: 600;
+}
+
+.word-bank__controls {
+  margin-top: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.speak-answer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
 .text-button {
   background: none;
   border: 0;

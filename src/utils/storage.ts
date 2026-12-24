@@ -101,6 +101,9 @@ function parseWordBank(value: unknown): AppState['wordBank'] {
       {
         wordId: item.wordId,
         spelling: item.spelling,
+        ...(typeof item.meaning === 'string' && item.meaning.trim()
+          ? { meaning: item.meaning }
+          : {}),
         grade,
         missCount: Math.max(1, asNonNegativeInt(item.missCount, 1)),
         reviewCount: asNonNegativeInt(item.reviewCount),

@@ -16,19 +16,26 @@ interface ReviewPageProps {
   state: AppState;
   onAttempt: (attempt: Attempt) => void;
   onSessionComplete: (session: PracticeSessionState) => void;
+  /** When set, practise just this Word Bank entry instead of the whole review queue. */
+  focusWordId?: string | null;
 }
 
 const REVIEW_LIMIT = 10;
 
-export default function ReviewPage({ state, onAttempt, onSessionComplete }: ReviewPageProps) {
+export default function ReviewPage({
+  state,
+  onAttempt,
+  onSessionComplete,
+  focusWordId = null,
+}: ReviewPageProps) {
   const [soundMessage, setSoundMessage] = useState<string | null>(null);
   const speech = useSpeech();
 
   const reviewWords = useMemo<Word[]>(() => {
-    return state.wordBank
-      .filter((entry) => !entry.mastered)
-      .slice(0, REVIEW_LIMIT)
-      .flatMap((entry) => {
+    const entries = focusWordId
+      ? state.wordBank.filter((entry) => entry.wordId === focusWordId)
+      : state.wordBank.filter((entry) => !entry.mastered).slice(0, REVIEW_LIMIT);
+    return entries.flatMap((entry) => {
         const known = getWordById(entry.wordId);
         return known
           ? [known]
@@ -42,7 +49,7 @@ export default function ReviewPage({ state, onAttempt, onSessionComplete }: Revi
               },
             ];
       });
-  }, [state.wordBank]);
+  }, [state.wordBank, focusWordId]);
 
   const { status, session, setInput, submit, reveal, next, restart } = usePracticeSession({
     words: reviewWords,
@@ -84,10 +91,11 @@ export default function ReviewPage({ state, onAttempt, onSessionComplete }: Revi
   return (
     <div className="page-stack">
       <header className="page-header">
-        <h1>Review Mistakes</h1>
+        <h1>{focusWordId ? 'Practise This Word' : 'Review Mistakes'}</h1>
         <p className="page-header__intro">
-          Let's practise the words you missed. Listen, type the spelling, and see friendly feedback
-          just like in normal practice.
+          {focusWordId
+            ? "Listen, type the spelling, and see friendly feedback just like in normal practice."
+            : "Let's practise the words you missed. Listen, type the spelling, and see friendly feedback just like in normal practice."}
         </p>
       </header>
 

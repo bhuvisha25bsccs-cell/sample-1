@@ -11,7 +11,7 @@ import ContestPage from './pages/ContestPage';
 import ContestSetupPage from './pages/ContestSetupPage';
 import { useAppState } from './hooks/useAppState';
 import { getRouteFromHash, navigateTo, routeHref, type Route } from './utils/navigation';
-import { recordAttempt } from './utils/wordBank';
+import { markWordReviewed, recordAttempt, removeWord } from './utils/wordBank';
 import { createDefaultState } from './utils/storage';
 import type { Attempt, DraftSession } from './data/types';
 
@@ -30,6 +30,7 @@ const FULL_PAGE_ROUTES: readonly Route[] = [
 export default function App() {
   const { state, storageNotice, setPreferences, updateState, resetAllData } = useAppState();
   const [route, setRoute] = useState<Route>(() => getRouteFromHash(window.location.hash));
+  const [focusWordId, setFocusWordId] = useState<string | null>(null);
 
   const handleAttempt = useCallback(
     (attempt: Attempt) => {
@@ -60,11 +61,17 @@ export default function App() {
   }, []);
 
   const handleNavigate = (nextRoute: Route) => {
+    if (nextRoute !== 'review') setFocusWordId(null);
     if (nextRoute === getRouteFromHash(window.location.hash)) {
       setRoute(nextRoute);
       return;
     }
     navigateTo(nextRoute);
+  };
+
+  const handlePracticeWord = (wordId: string) => {
+    setFocusWordId(wordId);
+    handleNavigate('review');
   };
 
   const handleLinkNavigation = (event: React.MouseEvent<HTMLAnchorElement>, target: Route) => {
@@ -97,7 +104,15 @@ export default function App() {
         <WordBankPage
           state={state}
           onStartPractice={() => handleNavigate('practice')}
-          onReview={() => handleNavigate('review')}
+          onReview={() => {
+            setFocusWordId(null);
+            handleNavigate('review');
+          }}
+          onPracticeWord={handlePracticeWord}
+          onMarkReviewed={(wordId) =>
+            updateState((previous) => markWordReviewed(previous, wordId))
+          }
+          onRemoveWord={(wordId) => updateState((previous) => removeWord(previous, wordId))}
         />
       )}
       {route === 'progress' && <ProgressPage state={state} />}
@@ -106,6 +121,7 @@ export default function App() {
           state={state}
           onAttempt={handleAttempt}
           onSessionComplete={handleSessionComplete}
+          focusWordId={focusWordId}
         />
       )}
       {route === 'lightning' && (
