@@ -101,8 +101,9 @@ export default function PracticePage({
 
       {selection.fallbackUsed && status === 'active' && (
         <FeedbackMessage tone="info" live={false}>
-          We could not find enough words for this exact choice, so we mixed in a few nearby words
-          for you.
+          {grade === null
+            ? 'No grade chosen yet — here is a friendly mix of words. You can pick your grade in Settings any time.'
+            : 'We could not find enough words for this exact choice, so we mixed in a few nearby words for you.'}
         </FeedbackMessage>
       )}
 

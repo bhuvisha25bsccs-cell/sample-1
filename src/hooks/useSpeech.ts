@@ -46,7 +46,11 @@ export function useSpeech(): UseSpeechResult {
     if (!supported) return;
     const synth = window.speechSynthesis;
     const refreshVoices = () => {
-      voicesRef.current = synth.getVoices();
+      try {
+        voicesRef.current = synth.getVoices();
+      } catch {
+        voicesRef.current = [];
+      }
     };
     refreshVoices();
     synth.addEventListener?.('voiceschanged', refreshVoices);
